@@ -70,6 +70,248 @@ function verifyJwt(string $token): ?array {
     return $payload;
 }
 
+function defaultPagesSeed(string $ts): array {
+    return [
+        [
+            'id' => uuid4(),
+            'title' => 'Home',
+            'slug' => 'home',
+            'status' => 'published',
+            'seo_title' => 'RelyReg | Medical Device Regulatory & Quality Consulting',
+            'seo_description' => 'RelyReg helps medical device and IVD manufacturers navigate CDSCO, EU MDR, EU IVDR, US FDA, ISO 13485, validation, and compliance.',
+            'sections' => [
+                [
+                    'section_type' => 'hero',
+                    'title' => 'Hero Banner',
+                    'display_order' => 1,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Medical Device Regulatory & Quality Partner • Global Markets',
+                        'heading' => 'Navigate Regulatory Complexity. Achieve Quality Excellence.',
+                        'description' => 'Delivering structured regulatory strategy, ISO 13485 quality systems, and compliance support to medical device and IVD manufacturers across global markets.',
+                        'primaryCtaText' => 'Explore Our Services',
+                        'primaryCtaUrl' => '/services',
+                        'secondaryCtaText' => 'Schedule a Consultation',
+                        'secondaryCtaUrl' => '/consultation',
+                        'imageUrl' => '/images/hero-medtech.jpg',
+                    ],
+                ],
+                [
+                    'section_type' => 'text_image',
+                    'title' => 'Introduction to RelyReg',
+                    'display_order' => 2,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'About RelyReg',
+                        'heading' => 'Regulatory Expertise. Quality Excellence. Trusted Partnership.',
+                        'body' => 'RelyReg is an independent regulatory affairs and quality management consulting practice dedicated exclusively to medical device and in vitro diagnostic (IVD) manufacturers. We support organizations in establishing clear regulatory strategies, building compliant quality management systems, and preparing technical documentation for global market access.',
+                        'body2' => 'Our consulting philosophy centers on clarity and operational practicality. Rather than burdening teams with generic templates or excessive bureaucracy, we work alongside your internal stakeholders to design lean, traceable compliance frameworks that withstand regulatory scrutiny.',
+                        'ctaText' => 'Discover RelyReg',
+                        'ctaUrl' => '/about',
+                        'imageUrl' => '/images/about-qms.jpg',
+                    ],
+                ],
+                [
+                    'section_type' => 'service_cards',
+                    'title' => 'Services Overview',
+                    'display_order' => 3,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Our Services',
+                        'heading' => 'Comprehensive Regulatory & Quality Solutions',
+                    ],
+                ],
+                [
+                    'section_type' => 'industry_cards',
+                    'title' => 'Industries We Support',
+                    'display_order' => 4,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Industries We Support',
+                        'heading' => 'Supporting Innovation Across Medical Technology.',
+                        'description' => 'We partner with manufacturers, OEMs, and emerging innovators across the medical device and diagnostic ecosystem.',
+                    ],
+                ],
+                [
+                    'section_type' => 'regulatory_frameworks',
+                    'title' => 'Regulatory Expertise',
+                    'display_order' => 5,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Regulatory Expertise',
+                        'heading' => 'Navigating Global Medical Device Regulatory Frameworks.',
+                    ],
+                ],
+                [
+                    'section_type' => 'process_timeline',
+                    'title' => 'Our Consulting Approach',
+                    'display_order' => 6,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Our Consulting Approach',
+                        'heading' => 'A Structured Approach to Regulatory & Quality Excellence.',
+                    ],
+                ],
+                [
+                    'section_type' => 'article_listing',
+                    'title' => 'Featured Blogs',
+                    'display_order' => 7,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Regulatory Blogs',
+                        'heading' => 'Knowledge That Supports Better Compliance.',
+                        'description' => 'Technical blog posts and introductory guides on medical device regulations, quality systems, and validation.',
+                    ],
+                ],
+                [
+                    'section_type' => 'cta',
+                    'title' => 'Final Call to Action',
+                    'display_order' => 8,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Partner With RelyReg',
+                        'heading' => "Let's Strengthen Your Regulatory & Quality Journey.",
+                        'description' => 'Whether you are establishing a quality management system, preparing for regulatory submissions or improving compliance, RelyReg can help you move forward with clarity and confidence.',
+                        'primaryCtaText' => 'Schedule a Consultation',
+                        'primaryCtaUrl' => '/consultation',
+                        'secondaryCtaText' => 'Contact Our Team',
+                        'secondaryCtaUrl' => '/contact',
+                    ],
+                ],
+            ],
+            'deleted_at' => null,
+            'updated_at' => $ts,
+        ],
+        [
+            'id' => uuid4(),
+            'title' => 'About RelyReg',
+            'slug' => 'about',
+            'status' => 'published',
+            'seo_title' => 'About RelyReg | Medical Device Regulatory & Quality Consulting',
+            'seo_description' => 'Learn about RelyReg’s mission, consulting philosophy, and structured approach.',
+            'sections' => [
+                [
+                    'section_type' => 'hero',
+                    'title' => 'About Hero',
+                    'display_order' => 1,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'About RelyReg',
+                        'heading' => 'Your Trusted Partner in Medical Device Regulatory & Quality Excellence.',
+                        'description' => 'RelyReg supports medical device and IVD manufacturers in navigating complex regulatory requirements, establishing effective quality management systems, and maintaining ongoing compliance.',
+                    ],
+                ],
+                [
+                    'section_type' => 'text_image',
+                    'title' => 'Company Philosophy',
+                    'display_order' => 2,
+                    'is_enabled' => true,
+                    'content' => [
+                        'heading' => 'Built for Clarity in a Highly Regulated Industry',
+                        'body' => 'Medical device and diagnostic manufacturers operate in an environment where regulatory expectations continuously evolve. Whether preparing a first market submission or maintaining an established ISO 13485 quality management system, teams need clear, structured guidance rather than abstract theory.',
+                        'body2' => 'RelyReg works as a hands-on consulting partner—translating regulatory standards into practical procedures, traceable technical documentation, and repeatable quality processes tailored to your organization’s operations.',
+                        'imageUrl' => '/images/about-qms.jpg',
+                    ],
+                ],
+            ],
+            'deleted_at' => null,
+            'updated_at' => $ts,
+        ],
+        [
+            'id' => uuid4(),
+            'title' => 'Services',
+            'slug' => 'services',
+            'status' => 'published',
+            'seo_title' => 'Regulatory & Quality Consulting Services | RelyReg',
+            'seo_description' => 'Explore RelyReg’s five core consulting areas.',
+            'sections' => [
+                [
+                    'section_type' => 'hero',
+                    'title' => 'Services Hero',
+                    'display_order' => 1,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Consulting Services',
+                        'heading' => 'Comprehensive Regulatory & Quality Solutions',
+                        'description' => 'Structured, practical consulting across every stage of the medical device and IVD regulatory lifecycle.',
+                    ],
+                ],
+            ],
+            'deleted_at' => null,
+            'updated_at' => $ts,
+        ],
+        [
+            'id' => uuid4(),
+            'title' => 'Industries',
+            'slug' => 'industries',
+            'status' => 'published',
+            'seo_title' => 'Industries We Support | RelyReg',
+            'seo_description' => 'Regulatory affairs and quality management consulting tailored for MedTech.',
+            'sections' => [
+                [
+                    'section_type' => 'hero',
+                    'title' => 'Industries Hero',
+                    'display_order' => 1,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Industries We Support',
+                        'heading' => 'Supporting Innovation Across Medical Technology.',
+                        'description' => 'Tailored regulatory and quality consulting aligned to the specific risk profile, technology, and commercial stage of your organization.',
+                    ],
+                ],
+            ],
+            'deleted_at' => null,
+            'updated_at' => $ts,
+        ],
+        [
+            'id' => uuid4(),
+            'title' => 'Blogs',
+            'slug' => 'blogs',
+            'status' => 'published',
+            'seo_title' => 'Regulatory Blogs & Insights | RelyReg',
+            'seo_description' => 'Technical blog posts on medical device regulations and quality systems.',
+            'sections' => [
+                [
+                    'section_type' => 'hero',
+                    'title' => 'Blogs Hero',
+                    'display_order' => 1,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Regulatory Blogs & Technical Insights',
+                        'heading' => 'Knowledge That Supports Better Compliance.',
+                        'description' => 'Technical notes, regulatory overviews, and practical quality management guides for medical device and IVD professionals.',
+                    ],
+                ],
+            ],
+            'deleted_at' => null,
+            'updated_at' => $ts,
+        ],
+        [
+            'id' => uuid4(),
+            'title' => 'Contact Us',
+            'slug' => 'contact',
+            'status' => 'published',
+            'seo_title' => 'Contact Us | RelyReg',
+            'seo_description' => 'Get in touch with RelyReg for medical device regulatory consulting.',
+            'sections' => [
+                [
+                    'section_type' => 'hero',
+                    'title' => 'Contact Hero',
+                    'display_order' => 1,
+                    'is_enabled' => true,
+                    'content' => [
+                        'eyebrow' => 'Contact Us',
+                        'heading' => 'Connect With Our Consulting Team',
+                        'description' => 'Reach out to discuss your regulatory pathway, quality management system requirements, or upcoming audit readiness needs.',
+                    ],
+                ],
+            ],
+            'deleted_at' => null,
+            'updated_at' => $ts,
+        ],
+    ];
+}
+
 function createInitialDb(): array {
     $adminEmail = strtolower(trim(getenv('ADMIN_EMAIL') ?: 'lavanya2026@relyreg.com'));
     $adminPass = getenv('ADMIN_PASSWORD') ?: 'L@v@nya#2026!';
@@ -174,14 +416,7 @@ function createInitialDb(): array {
         ['id' => uuid4(), 'name' => 'IVD', 'slug' => 'ivd'],
     ];
 
-    $pages = [
-        ['id' => uuid4(), 'title' => 'Home', 'slug' => 'home', 'status' => 'published', 'seo_title' => 'RelyReg | Medical Device Regulatory & Quality Consulting', 'seo_description' => 'RelyReg helps medical device and IVD manufacturers navigate CDSCO, EU MDR, EU IVDR, US FDA, ISO 13485, validation, and compliance.', 'sections' => [], 'deleted_at' => null, 'updated_at' => $ts],
-        ['id' => uuid4(), 'title' => 'About RelyReg', 'slug' => 'about', 'status' => 'published', 'seo_title' => 'About RelyReg', 'seo_description' => 'Learn about RelyReg.', 'sections' => [], 'deleted_at' => null, 'updated_at' => $ts],
-        ['id' => uuid4(), 'title' => 'Services', 'slug' => 'services', 'status' => 'published', 'seo_title' => 'Services | RelyReg', 'seo_description' => 'Explore RelyReg services.', 'sections' => [], 'deleted_at' => null, 'updated_at' => $ts],
-        ['id' => uuid4(), 'title' => 'Industries', 'slug' => 'industries', 'status' => 'published', 'seo_title' => 'Industries | RelyReg', 'seo_description' => 'Industries supported by RelyReg.', 'sections' => [], 'deleted_at' => null, 'updated_at' => $ts],
-        ['id' => uuid4(), 'title' => 'Blogs', 'slug' => 'blogs', 'status' => 'published', 'seo_title' => 'Blogs | RelyReg', 'seo_description' => 'Regulatory blog posts.', 'sections' => [], 'deleted_at' => null, 'updated_at' => $ts],
-        ['id' => uuid4(), 'title' => 'Contact Us', 'slug' => 'contact', 'status' => 'published', 'seo_title' => 'Contact | RelyReg', 'seo_description' => 'Contact RelyReg.', 'sections' => [], 'deleted_at' => null, 'updated_at' => $ts],
-    ];
+    $pages = defaultPagesSeed($ts);
 
     return [
         'roles' => $roles,
@@ -208,7 +443,20 @@ function readDb(): array {
         file_put_contents(DB_FILE, json_encode($initial, JSON_PRETTY_PRINT));
         return $initial;
     }
-    return json_decode(file_get_contents(DB_FILE), true) ?: createInitialDb();
+    $db = json_decode(file_get_contents(DB_FILE), true) ?: createInitialDb();
+    // Non-destructive backfill: if existing default pages have empty sections, populate default sections
+    $defaults = defaultPagesSeed(nowIso());
+    $defaultBySlug = [];
+    foreach ($defaults as $dp) { $defaultBySlug[$dp['slug']] = $dp['sections']; }
+    $changed = false;
+    foreach ($db['pages'] as &$p) {
+        if (empty($p['sections']) && isset($defaultBySlug[$p['slug']])) {
+            $p['sections'] = $defaultBySlug[$p['slug']];
+            $changed = true;
+        }
+    }
+    if ($changed) writeDb($db);
+    return $db;
 }
 
 function writeDb(array $db): void {

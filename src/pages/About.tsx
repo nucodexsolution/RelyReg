@@ -4,12 +4,19 @@ import { ProcessTimeline } from '../components/ProcessTimeline';
 import { CTASection } from '../components/CTASection';
 import { RevealSection } from '../components/MotionPrimitives';
 import { siteConfig } from '../data/siteConfig';
+import { useCms } from '../contexts/CmsContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function About() {
+  const { pages } = useCms();
+  const aboutPage = pages.find((p) => p.slug === 'about');
+  const heroSec = aboutPage?.sections?.find((s) => s.section_type === 'hero')?.content || {};
+  const bodySec = aboutPage?.sections?.find((s) => s.section_type === 'text_image')?.content || {};
+
   useDocumentMeta({
-    title: 'About RelyReg | Medical Device Regulatory & Quality Consulting',
+    title: aboutPage?.seo_title || 'About RelyReg | Medical Device Regulatory & Quality Consulting',
     description:
+      aboutPage?.seo_description ||
       'Learn about RelyReg’s mission, consulting philosophy, and structured approach to medical device and IVD regulatory and quality excellence.',
     canonicalPath: '/about',
   });
@@ -21,13 +28,14 @@ export function About() {
         <div className="absolute inset-0 bg-regulatory-grid-dark pointer-events-none" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#16A6A0] mb-3">
-            About RelyReg
+            {heroSec.eyebrow || 'About RelyReg'}
           </p>
           <h1 className="font-heading text-3xl sm:text-5xl font-extrabold max-w-3xl leading-tight">
-            Your Trusted Partner in Medical Device Regulatory &amp; Quality Excellence.
+            {heroSec.heading || 'Your Trusted Partner in Medical Device Regulatory & Quality Excellence.'}
           </h1>
           <p className="mt-5 text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-            RelyReg supports medical device and IVD manufacturers in navigating complex regulatory requirements, establishing effective quality management systems, and maintaining ongoing compliance.
+            {heroSec.description ||
+              'RelyReg supports medical device and IVD manufacturers in navigating complex regulatory requirements, establishing effective quality management systems, and maintaining ongoing compliance.'}
           </p>
         </div>
       </section>
@@ -38,13 +46,15 @@ export function About() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <RevealSection className="lg:col-span-7 space-y-5 text-base text-[#687787] leading-relaxed">
               <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#142D45]">
-                Built for Clarity in a Highly Regulated Industry
+                {bodySec.heading || 'Built for Clarity in a Highly Regulated Industry'}
               </h2>
               <p>
-                Medical device and diagnostic manufacturers operate in an environment where regulatory expectations continuously evolve. Whether preparing a first market submission or maintaining an established ISO 13485 quality management system, teams need clear, structured guidance rather than abstract theory.
+                {bodySec.body ||
+                  'Medical device and diagnostic manufacturers operate in an environment where regulatory expectations continuously evolve. Whether preparing a first market submission or maintaining an established ISO 13485 quality management system, teams need clear, structured guidance rather than abstract theory.'}
               </p>
               <p>
-                RelyReg works as a hands-on consulting partner—translating regulatory standards into practical procedures, traceable technical documentation, and repeatable quality processes tailored to your organization’s operations.
+                {bodySec.body2 ||
+                  'RelyReg works as a hands-on consulting partner—translating regulatory standards into practical procedures, traceable technical documentation, and repeatable quality processes tailored to your organization’s operations.'}
               </p>
 
               <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">

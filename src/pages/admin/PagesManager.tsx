@@ -159,7 +159,9 @@ export function PageEditor() {
   const [seoTitle, setSeoTitle] = useState('');
   const [seoDescription, setSeoDescription] = useState('');
   const [featuredImage, setFeaturedImage] = useState('');
-  const [sections, setSections] = useState<{ section_type: string; title: string; contentText: string; is_enabled: boolean }[]>([]);
+  const [sections, setSections] = useState<
+    { section_type: string; title: string; content: Record<string, any>; contentText: string; is_enabled: boolean; showRaw?: boolean }[]
+  >([]);
 
   useEffect(() => {
     if (isNew) return;
@@ -176,8 +178,10 @@ export function PageEditor() {
             ? p.sections.map((sec: any) => ({
                 section_type: sec.section_type,
                 title: sec.title || '',
+                content: sec.content || {},
                 contentText: JSON.stringify(sec.content || {}, null, 2),
                 is_enabled: sec.is_enabled ?? true,
+                showRaw: false,
               }))
             : []
         );
@@ -187,15 +191,26 @@ export function PageEditor() {
   }, [id, isNew]);
 
   const addSection = () => {
+    const initialContent = { heading: 'Section Heading', description: 'Section description...', body: '' };
     setSections((prev) => [
       ...prev,
       {
         section_type: 'rich_text',
         title: 'New Section',
-        contentText: JSON.stringify({ heading: 'Section Heading', body: 'Section content...' }, null, 2),
+        content: initialContent,
+        contentText: JSON.stringify(initialContent, null, 2),
         is_enabled: true,
+        showRaw: false,
       },
     ]);
+  };
+
+  const updateSectionField = (idx: number, field: string, value: string) => {
+    const copy = [...sections];
+    const nextContent = { ...(copy[idx].content || {}), [field]: value };
+    copy[idx].content = nextContent;
+    copy[idx].contentText = JSON.stringify(nextContent, null, 2);
+    setSections(copy);
   };
 
   const moveSection = (idx: number, dir: -1 | 1) => {
@@ -212,11 +227,13 @@ export function PageEditor() {
 
     setSaving(true);
     const parsedSections = sections.map((sec, idx) => {
-      let content: Record<string, unknown> = {};
-      try {
-        content = JSON.parse(sec.contentText || '{}');
-      } catch {
-        content = { raw: sec.contentText };
+      let content: Record<string, unknown> = sec.content || {};
+      if (sec.showRaw) {
+        try {
+          content = JSON.parse(sec.contentText || '{}');
+        } catch {
+          content = { raw: sec.contentText };
+        }
       }
       return { section_type: sec.section_type, title: sec.title, content, display_order: idx + 1, is_enabled: sec.is_enabled };
     });
@@ -338,16 +355,107 @@ export function PageEditor() {
                         <button type="button" onClick={() => setSections(sections.filter((_, i) => i !== idx))} className="p-1 border border-[#E5EAF0] bg-white rounded-sm text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
                       </div>
                     </div>
-                    <textarea
-                      rows={4}
-                      value={sec.contentText}
-                      onChange={(e) => {
-                        const copy = [...sections];
-                        copy[idx].contentText = e.target.value;
-                        setSections(copy);
-                      }}
-                      className="w-full p-2.5 text-xs font-mono bg-white border border-[#E5EAF0] rounded-sm"
-                    />
+                    {sec.showRaw ? (
+                      <textarea
+                        rows={5}
+                        value={sec.contentText}
+                        onChange={(e) => {
+                          const copy = [...sections];
+                          copy[idx].contentText = e.target.value;
+                          try {
+                            copy[idx].content = JSON.parse(e.target.value);
+                          } catch {
+                            // keep raw text until valid JSON
+                          }
+                          setSections(copy);
+                        }}
+                        className="w-full p-2.5 text-xs font-mono bg-white border border-[#E5EAF0] rounded-sm"
+                      />
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-white p-3.5 border border-[#E5EAF0] rounded-sm">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#687787] mb-1">Eyebrow / Label</label>
+                          <input
+                            type="text"
+                            value={sec.content?.eyebrow || ''}
+                            onChange={(e) => updateSectionField(idx, 'eyebrow', e.target.value)}
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#687787] mb-1">Section Heading</label>
+                          <input
+                            type="text"
+                            value={sec.content?.heading || ''}
+                            onChange={(e) => updateSectionField(idx, 'heading', e.target.value)}
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="block text-[11px] font-semibold text-[#687787] mb-1">Description / Primary Paragraph</label>
+                          <textarea
+                            rows={2}
+                            value={sec.content?.description ?? sec.content?.body ?? ''}
+                            onChange={(e) =>
+                              updateSectionField(
+                                idx,
+                                sec.content?.body !== undefined && sec.content?.description === undefined ? 'body' : 'description',
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm"
+                          />
+                        </div>
+                        {sec.content?.body2 !== undefined && (
+                          <div className="sm:col-span-2">
+                            <label className="block text-[11px] font-semibold text-[#687787] mb-1">Secondary Paragraph</label>
+                            <textarea
+                              rows={2}
+                              value={sec.content?.body2 || ''}
+                              onChange={(e) => updateSectionField(idx, 'body2', e.target.value)}
+                              className="w-full px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm"
+                            />
+                          </div>
+                        )}
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#687787] mb-1">Primary CTA Text</label>
+                          <input
+                            type="text"
+                            value={sec.content?.primaryCtaText ?? sec.content?.ctaText ?? ''}
+                            onChange={(e) =>
+                              updateSectionField(
+                                idx,
+                                sec.content?.ctaText !== undefined && sec.content?.primaryCtaText === undefined ? 'ctaText' : 'primaryCtaText',
+                                e.target.value
+                              )
+                            }
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-[#687787] mb-1">Image URL</label>
+                          <input
+                            type="text"
+                            value={sec.content?.imageUrl || ''}
+                            onChange={(e) => updateSectionField(idx, 'imageUrl', e.target.value)}
+                            className="w-full px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm"
+                          />
+                        </div>
+                        <div className="sm:col-span-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const copy = [...sections];
+                              copy[idx].showRaw = true;
+                              setSections(copy);
+                            }}
+                            className="text-[11px] text-[#176B9B] hover:underline"
+                          >
+                            Switch to Raw JSON
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

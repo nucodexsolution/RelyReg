@@ -60,10 +60,20 @@ const benefits = [
 ];
 
 export function Home() {
-  const { services, industries, articles } = useCms();
+  const { pages, services, industries, articles } = useCms();
+  const homePage = pages.find((p) => p.slug === 'home');
+  const getSec = (type: string) =>
+    homePage?.sections?.find((s) => s.section_type === type && s.is_enabled !== false)?.content || {};
+
+  const introSec = getSec('text_image');
+  const servicesSec = getSec('service_cards');
+  const industriesSec = getSec('industry_cards');
+  const articlesSec = getSec('article_listing');
+
   useDocumentMeta({
-    title: 'RelyReg | Medical Device Regulatory & Quality Consulting',
+    title: homePage?.seo_title || 'RelyReg | Medical Device Regulatory & Quality Consulting',
     description:
+      homePage?.seo_description ||
       'RelyReg helps medical device and IVD manufacturers navigate CDSCO, EU MDR, EU IVDR, US FDA, ISO 13485, validation, and compliance.',
     canonicalPath: '/',
   });
@@ -82,17 +92,17 @@ export function Home() {
             <RevealSection className="lg:col-span-5 space-y-6">
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#16A6A0] mb-3">
-                  About RelyReg
+                  {introSec.eyebrow || 'About RelyReg'}
                 </p>
                 <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#142D45] leading-tight">
-                  Regulatory Expertise. Quality Excellence. Trusted Partnership.
+                  {introSec.heading || 'Regulatory Expertise. Quality Excellence. Trusted Partnership.'}
                 </h2>
                 <div className="mt-5">
                   <Link
-                    to="/about"
+                    to={introSec.ctaUrl || '/about'}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-[#176B9B] hover:text-[#142D45] transition-colors"
                   >
-                    Discover RelyReg
+                    {introSec.ctaText || 'Discover RelyReg'}
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
@@ -100,7 +110,7 @@ export function Home() {
 
               <div className="overflow-hidden rounded-sm border border-slate-200 shadow-subtle">
                 <img
-                  src="/images/about-qms.jpg"
+                  src={introSec.imageUrl || '/images/about-qms.jpg'}
                   alt="RelyReg regulatory and quality assurance specialists reviewing medical device technical documentation"
                   loading="lazy"
                   className="w-full h-56 object-cover"
@@ -110,10 +120,12 @@ export function Home() {
 
             <RevealSection delay={0.1} className="lg:col-span-7 space-y-6 text-base text-[#687787] leading-relaxed">
               <p>
-                RelyReg is an independent regulatory affairs and quality management consulting practice dedicated exclusively to medical device and in vitro diagnostic (IVD) manufacturers. We support organizations in establishing clear regulatory strategies, building compliant quality management systems, and preparing technical documentation for global market access.
+                {introSec.body ||
+                  'RelyReg is an independent regulatory affairs and quality management consulting practice dedicated exclusively to medical device and in vitro diagnostic (IVD) manufacturers. We support organizations in establishing clear regulatory strategies, building compliant quality management systems, and preparing technical documentation for global market access.'}
               </p>
               <p>
-                Our consulting philosophy centers on clarity and operational practicality. Rather than burdening teams with generic templates or excessive bureaucracy, we work alongside your internal stakeholders to design lean, traceable compliance frameworks that withstand regulatory scrutiny.
+                {introSec.body2 ||
+                  'Our consulting philosophy centers on clarity and operational practicality. Rather than burdening teams with generic templates or excessive bureaucracy, we work alongside your internal stakeholders to design lean, traceable compliance frameworks that withstand regulatory scrutiny.'}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
@@ -150,10 +162,10 @@ export function Home() {
           <RevealSection className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#16A6A0] mb-3">
-                Our Services
+                {servicesSec.eyebrow || 'Our Services'}
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#142D45] leading-tight">
-                Comprehensive Regulatory &amp; Quality Solutions
+                {servicesSec.heading || 'Comprehensive Regulatory & Quality Solutions'}
               </h2>
             </div>
             <Link
@@ -205,13 +217,14 @@ export function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#16A6A0] mb-3">
-              Industries We Support
+              {industriesSec.eyebrow || 'Industries We Support'}
             </p>
             <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#142D45] leading-tight">
-              Supporting Innovation Across Medical Technology.
+              {industriesSec.heading || 'Supporting Innovation Across Medical Technology.'}
             </h2>
             <p className="mt-4 text-base text-[#687787] leading-relaxed">
-              We partner with manufacturers, OEMs, and emerging innovators across the medical device and diagnostic ecosystem.
+              {industriesSec.description ||
+                'We partner with manufacturers, OEMs, and emerging innovators across the medical device and diagnostic ecosystem.'}
             </p>
           </RevealSection>
 
@@ -268,13 +281,14 @@ export function Home() {
           <RevealSection className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#16A6A0] mb-3">
-                Regulatory Blogs
+                {articlesSec.eyebrow || 'Regulatory Blogs'}
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#142D45] leading-tight">
-                Knowledge That Supports Better Compliance.
+                {articlesSec.heading || 'Knowledge That Supports Better Compliance.'}
               </h2>
               <p className="mt-3 text-sm text-[#687787]">
-                Technical blog posts and introductory guides on medical device regulations, quality systems, and validation. Demonstration drafts are clearly marked.
+                {articlesSec.description ||
+                  'Technical blog posts and introductory guides on medical device regulations, quality systems, and validation. Demonstration drafts are clearly marked.'}
               </p>
             </div>
             <Link
