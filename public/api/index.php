@@ -369,11 +369,21 @@ if ($route === '/auth/change-password' && $method === 'POST') {
 if ($route === '/public/bootstrap' && $method === 'GET') {
     $db = readDb();
     $services = array_values(array_filter($db['services'], fn($s) => ($s['status'] ?? '') === 'published' && empty($s['deleted_at'])));
+    usort($services, fn($a, $b) => ($a['display_order'] ?? 0) <=> ($b['display_order'] ?? 0));
     $industries = array_values(array_filter($db['industries'], fn($i) => ($i['status'] ?? '') === 'published' && empty($i['deleted_at'])));
+    usort($industries, fn($a, $b) => ($a['display_order'] ?? 0) <=> ($b['display_order'] ?? 0));
     $frameworks = array_values(array_filter($db['regulatory_frameworks'], fn($f) => ($f['status'] ?? '') === 'published' && empty($f['deleted_at'])));
-    $articles = array_values(array_filter($db['articles'], fn($a) => ($a['status'] ?? '') === 'published' && empty($a['deleted_at'])));
+    usort($frameworks, fn($a, $b) => ($a['display_order'] ?? 0) <=> ($b['display_order'] ?? 0));
+    $pages = array_values(array_filter($db['pages'], fn($p) => ($p['status'] ?? '') === 'published' && empty($p['deleted_at'])));
+    $catMap = [];
+    foreach ($db['article_categories'] as $c) { $catMap[$c['id']] = $c['name']; }
+    $articles = array_values(array_map(function($a) use ($catMap) {
+        $a['category_name'] = $catMap[$a['category_id'] ?? ''] ?? 'Regulatory Affairs';
+        return $a;
+    }, array_filter($db['articles'], fn($a) => ($a['status'] ?? '') === 'published' && empty($a['deleted_at']))));
     echo json_encode([
         'settings' => $db['website_settings'],
+        'pages' => $pages,
         'services' => $services,
         'industries' => $industries,
         'frameworks' => $frameworks,

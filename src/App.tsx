@@ -16,6 +16,8 @@ import {
   Validation,
   AuditCompliance,
   OngoingQMS,
+  DynamicServicePage,
+  DynamicCmsPage,
 } from './pages/ServicePages';
 import { Industries } from './pages/Industries';
 import { Resources } from './pages/Resources';
@@ -142,6 +144,7 @@ export function App() {
                       <Route path="/services/validation-services" element={<Validation />} />
                       <Route path="/services/audit-compliance" element={<AuditCompliance />} />
                       <Route path="/services/ongoing-qms-support" element={<OngoingQMS />} />
+                      <Route path="/services/:slug" element={<DynamicServicePage />} />
                       <Route path="/industries" element={<Industries />} />
                       <Route path="/blogs" element={<Resources />} />
                       <Route path="/blogs/:slug" element={<ArticleDetails />} />
@@ -151,6 +154,7 @@ export function App() {
                       <Route path="/consultation" element={<Consultation />} />
                       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
                       <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+                      <Route path="/:slug" element={<DynamicCmsPage />} />
                       <Route path="*" element={<Home />} />
                     </Routes>
                   </MainLayout>

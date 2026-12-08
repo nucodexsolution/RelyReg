@@ -11,7 +11,7 @@ import {
   ClipboardCheck,
   RefreshCw,
 } from 'lucide-react';
-import { services } from '../data/services';
+import { useCms } from '../contexts/CmsContext';
 
 const iconMap = {
   FileCheck2,
@@ -22,6 +22,7 @@ const iconMap = {
 };
 
 export function Navbar() {
+  const { settings, services } = useCms();
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
@@ -76,8 +77,8 @@ export function Navbar() {
           {/* Brand Logo */}
           <Link to="/" className="flex items-center gap-3 group focus:outline-none">
             <img
-              src="/Logo.png"
-              alt="RelyReg Logo"
+              src={settings.logo_url || '/Logo.png'}
+              alt={`${settings.company_name} Logo`}
               className="h-10 w-auto object-contain"
             />
             <div className="flex flex-col">
@@ -214,10 +215,10 @@ export function Navbar() {
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center gap-4">
             <Link
-              to="/consultation"
+              to={settings.header_cta_url || '/consultation'}
               className="inline-flex items-center gap-2 bg-[#142D45] hover:bg-[#176B9B] text-white text-sm font-semibold px-5 py-2.5 rounded-sm transition-colors shadow-sm"
             >
-              Book a Consultation
+              {settings.header_cta_text || 'Book a Consultation'}
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

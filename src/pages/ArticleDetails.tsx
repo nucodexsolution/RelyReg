@@ -145,33 +145,52 @@ export function ArticleDetails() {
       {/* Article Body */}
       <article className="py-14 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          {/* Key Takeaways */}
-          <div className="bg-[#F5F8FA] border-l-4 border-[#16A6A0] p-6 rounded-sm">
-            <h2 className="font-heading text-sm font-bold uppercase tracking-wider text-[#142D45] mb-3">
-              Key Takeaways
-            </h2>
-            <ul className="space-y-2 text-sm text-[#1C2D3D]">
-              {article.keyTakeaways.map((kt) => (
-                <li key={kt} className="leading-relaxed">
-                  &bull; {kt}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {article.featuredImage && (
+            <div className="overflow-hidden rounded-sm border border-slate-200">
+              <img
+                src={article.featuredImage}
+                alt={article.title}
+                className="w-full max-h-[420px] object-cover"
+              />
+            </div>
+          )}
 
-          {/* Sections */}
-          <div className="space-y-8">
-            {article.sections.map((sec) => (
-              <section key={sec.heading} className="space-y-3">
-                <h2 className="font-heading text-2xl font-bold text-[#142D45]">{sec.heading}</h2>
-                {sec.paragraphs.map((p, idx) => (
-                  <p key={idx} className="text-base text-[#1C2D3D] leading-relaxed">
-                    {p}
-                  </p>
+          {/* Key Takeaways */}
+          {article.keyTakeaways.length > 0 && (
+            <div className="bg-[#F5F8FA] border-l-4 border-[#16A6A0] p-6 rounded-sm">
+              <h2 className="font-heading text-sm font-bold uppercase tracking-wider text-[#142D45] mb-3">
+                Key Takeaways
+              </h2>
+              <ul className="space-y-2 text-sm text-[#1C2D3D]">
+                {article.keyTakeaways.map((kt) => (
+                  <li key={kt} className="leading-relaxed">
+                    &bull; {kt}
+                  </li>
                 ))}
-              </section>
-            ))}
-          </div>
+              </ul>
+            </div>
+          )}
+
+          {/* Sections or TipTap HTML Content */}
+          {article.contentHtml ? (
+            <div
+              className="prose prose-slate max-w-none text-[#1C2D3D] leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: article.contentHtml }}
+            />
+          ) : (
+            <div className="space-y-8">
+              {article.sections.map((sec) => (
+                <section key={sec.heading} className="space-y-3">
+                  <h2 className="font-heading text-2xl font-bold text-[#142D45]">{sec.heading}</h2>
+                  {sec.paragraphs.map((p, idx) => (
+                    <p key={idx} className="text-base text-[#1C2D3D] leading-relaxed">
+                      {p}
+                    </p>
+                  ))}
+                </section>
+              ))}
+            </div>
+          )}
 
           <div className="pt-8 border-t border-slate-200 flex items-center justify-between">
             <Link

@@ -1,11 +1,14 @@
 import { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 import {
+  fetchBootstrapAll,
   fetchPublicSettings,
+  fetchPublishedPages,
   fetchPublishedServices,
   fetchPublishedIndustries,
   fetchPublishedFrameworks,
   fetchPublishedArticles,
   PublicWebsiteSettings,
+  CmsPageData,
 } from '../lib/cms';
 import { services as fallbackServices, ServiceData } from '../data/services';
 import { industries as fallbackIndustries, IndustryData } from '../data/industries';
@@ -15,6 +18,7 @@ import { siteConfig } from '../data/siteConfig';
 
 interface CmsContextValue {
   settings: PublicWebsiteSettings;
+  pages: CmsPageData[];
   services: ServiceData[];
   industries: IndustryData[];
   frameworks: RegulatoryFrameworkItem[];
@@ -45,23 +49,27 @@ const CmsContext = createContext<CmsContextValue | undefined>(undefined);
 
 export function CmsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<PublicWebsiteSettings>(defaultSettings);
+  const [pages, setPages] = useState<CmsPageData[]>([]);
   const [services, setServices] = useState<ServiceData[]>(fallbackServices);
   const [industries, setIndustries] = useState<IndustryData[]>(fallbackIndustries);
   const [frameworks, setFrameworks] = useState<RegulatoryFrameworkItem[]>(fallbackFrameworks);
   const [articles, setArticles] = useState<Article[]>(fallbackArticles);
   const [loading, setLoading] = useState(true);
 
-  const refreshCms = useCallback(async () => {
+  const loadAll = useCallback(async (force = false) => {
     setLoading(true);
     try {
-      const [s, srv, ind, fw, art] = await Promise.all([
+      await fetchBootstrapAll(force);
+      const [s, pg, srv, ind, fw, art] = await Promise.all([
         fetchPublicSettings(),
+        fetchPublishedPages(),
         fetchPublishedServices(),
         fetchPublishedIndustries(),
         fetchPublishedFrameworks(),
         fetchPublishedArticles(),
       ]);
       setSettings(s);
+      setPages(pg);
       setServices(srv);
       setIndustries(ind);
       setFrameworks(fw);
@@ -71,14 +79,19 @@ export function CmsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refreshCms = useCallback(async () => {
+    await loadAll(true);
+  }, [loadAll]);
+
   useEffect(() => {
-    refreshCms();
-  }, [refreshCms]);
+    loadAll(false);
+  }, [loadAll]);
 
   return (
     <CmsContext.Provider
       value={{
         settings,
+        pages,
         services,
         industries,
         frameworks,

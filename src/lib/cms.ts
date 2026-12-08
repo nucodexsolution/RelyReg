@@ -42,16 +42,22 @@ const defaultPublicSettings: PublicWebsiteSettings = {
 
 let bootstrapPromise: Promise<any> | null = null;
 
-async function getBootstrap() {
-  if (!bootstrapPromise) {
-    bootstrapPromise = apiFetch('/api/public/bootstrap').then((res) => {
+async function getBootstrap(force = false) {
+  if (force || !bootstrapPromise) {
+    bootstrapPromise = apiFetch(`/api/public/bootstrap?t=${Date.now()}`, {
+      cache: 'no-store',
+    }).then((res) => {
       setTimeout(() => {
         bootstrapPromise = null;
-      }, 2000);
+      }, 1500);
       return res.data;
     });
   }
   return bootstrapPromise;
+}
+
+export async function fetchBootstrapAll(force = false) {
+  return getBootstrap(force);
 }
 
 export async function fetchPublicSettings(): Promise<PublicWebsiteSettings> {
@@ -135,6 +141,26 @@ export async function fetchPublishedFrameworks(): Promise<RegulatoryFrameworkIte
   }));
 }
 
+export interface CmsPageData {
+  id: string;
+  title: string;
+  slug: string;
+  featured_image?: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+  sections?: {
+    section_type: string;
+    title?: string;
+    content?: Record<string, any>;
+    is_enabled?: boolean;
+  }[];
+}
+
+export async function fetchPublishedPages(): Promise<CmsPageData[]> {
+  const data = await getBootstrap();
+  return Array.isArray(data?.pages) ? data.pages : [];
+}
+
 export async function fetchPublishedArticles(): Promise<Article[]> {
   const data = await getBootstrap();
   const rows = data?.articles;
@@ -157,6 +183,8 @@ export async function fetchPublishedArticles(): Promise<Article[]> {
     keyTakeaways: Array.isArray(row.key_takeaways) ? row.key_takeaways : [],
     sections: row.content_html ? [{ heading: '', paragraphs: [row.content_html] }] : [],
     relatedSlugs: [],
+    contentHtml: row.content_html || undefined,
+    featuredImage: row.featured_image || undefined,
   }));
 }
 

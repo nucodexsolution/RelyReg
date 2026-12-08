@@ -1,9 +1,10 @@
 import { Mail, Phone, MapPin, Clock, Linkedin } from 'lucide-react';
 import { ConsultationForm } from '../components/ConsultationForm';
-import { siteConfig } from '../data/siteConfig';
+import { useCms } from '../contexts/CmsContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function Contact() {
+  const { settings } = useCms();
   useDocumentMeta({
     title: 'Contact Us | RelyReg Regulatory & Quality Consulting',
     description:
@@ -46,10 +47,10 @@ export function Contact() {
                         Email
                       </div>
                       <a
-                        href={`mailto:${siteConfig.contact.email}`}
+                        href={`mailto:${settings.official_email}`}
                         className="font-medium hover:text-[#176B9B]"
                       >
-                        {siteConfig.contact.email}
+                        {settings.official_email}
                       </a>
                     </div>
                   </div>
@@ -60,7 +61,7 @@ export function Contact() {
                       <div className="text-xs font-semibold uppercase tracking-wider text-[#687787]">
                         Telephone
                       </div>
-                      <span>{siteConfig.contact.phone}</span>
+                      <span>{settings.phone_number}</span>
                     </div>
                   </div>
 
@@ -70,7 +71,7 @@ export function Contact() {
                       <div className="text-xs font-semibold uppercase tracking-wider text-[#687787]">
                         Office Address
                       </div>
-                      <span className="text-[#687787]">{siteConfig.contact.address}</span>
+                      <span className="text-[#687787]">{settings.address}</span>
                     </div>
                   </div>
 
@@ -80,22 +81,24 @@ export function Contact() {
                       <div className="text-xs font-semibold uppercase tracking-wider text-[#687787]">
                         Business Hours
                       </div>
-                      <span className="text-[#687787]">{siteConfig.contact.hours}</span>
+                      <span className="text-[#687787]">{settings.business_hours}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-200">
-                  <a
-                    href={siteConfig.contact.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#176B9B] hover:text-[#142D45]"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                    Connect on LinkedIn
-                  </a>
-                </div>
+                {settings.social_linkedin && (
+                  <div className="pt-4 border-t border-slate-200">
+                    <a
+                      href={settings.social_linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-[#176B9B] hover:text-[#142D45]"
+                    >
+                      <Linkedin className="w-4 h-4" />
+                      Connect on LinkedIn
+                    </a>
+                  </div>
+                )}
               </div>
             </div>
 

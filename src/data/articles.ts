@@ -21,6 +21,8 @@ export interface Article {
   };
   isDraft: boolean;
   featured?: boolean;
+  contentHtml?: string;
+  featuredImage?: string;
   keyTakeaways: string[];
   sections: {
     heading: string;

@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Linkedin } from 'lucide-react';
-import { services } from '../data/services';
+import { useCms } from '../contexts/CmsContext';
 import { siteConfig } from '../data/siteConfig';
 
 export function Footer() {
-  const year = new Date().getFullYear();
+  const { settings, services } = useCms();
 
   return (
     <footer className="bg-[#0E2032] text-slate-300 border-t border-slate-800">
@@ -15,17 +15,17 @@ export function Footer() {
             <Link to="/" className="inline-flex items-center gap-3">
               <div className="bg-white/95 px-2.5 py-1.5 rounded-sm">
                 <img
-                  src="/Logo.png"
-                  alt="RelyReg Logo"
+                  src={settings.logo_url || '/Logo.png'}
+                  alt={`${settings.company_name} Logo`}
                   className="h-8 w-auto object-contain"
                 />
               </div>
               <span className="font-heading font-extrabold text-xl text-white tracking-tight">
-                Rely<span className="text-[#16A6A0]">Reg</span>
+                {settings.company_name}
               </span>
             </Link>
             <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
-              Your trusted partner in medical device and IVD regulatory affairs, quality management systems, validation, and ongoing compliance excellence.
+              {settings.footer_description}
             </p>
             <p className="text-xs text-slate-500 leading-relaxed max-w-sm border-l-2 border-[#16A6A0]/50 pl-3">
               {siteConfig.disclaimer}
@@ -127,38 +127,40 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-slate-400">
               <li className="flex items-start gap-2.5">
                 <Mail className="w-4 h-4 text-[#16A6A0] shrink-0 mt-0.5" />
-                <a href={`mailto:${siteConfig.contact.email}`} className="hover:text-white transition-colors break-all">
-                  {siteConfig.contact.email}
+                <a href={`mailto:${settings.official_email}`} className="hover:text-white transition-colors break-all">
+                  {settings.official_email}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <Phone className="w-4 h-4 text-[#16A6A0] shrink-0 mt-0.5" />
-                <a href={siteConfig.contact.phoneHref} className="hover:text-white transition-colors">
-                  {siteConfig.contact.phone}
+                <a href={`tel:${settings.phone_number.replace(/\s+/g, '')}`} className="hover:text-white transition-colors">
+                  {settings.phone_number}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#16A6A0] shrink-0 mt-0.5" />
-                <span className="text-xs leading-relaxed">{siteConfig.contact.address}</span>
+                <span className="text-xs leading-relaxed">{settings.address}</span>
               </li>
-              <li className="pt-1">
-                <a
-                  href={siteConfig.contact.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-xs font-medium text-slate-300 hover:text-[#16A6A0] transition-colors"
-                >
-                  <Linkedin className="w-4 h-4" />
-                  LinkedIn Profile
-                </a>
-              </li>
+              {settings.social_linkedin && (
+                <li className="pt-1">
+                  <a
+                    href={settings.social_linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-xs font-medium text-slate-300 hover:text-[#16A6A0] transition-colors"
+                  >
+                    <Linkedin className="w-4 h-4" />
+                    LinkedIn Profile
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>&copy; {year} {siteConfig.brandName}. All rights reserved.</p>
+          <p>{settings.copyright_text}</p>
           <div className="flex items-center gap-6">
             <Link to="/privacy-policy" className="hover:text-slate-300 transition-colors">
               Privacy Policy

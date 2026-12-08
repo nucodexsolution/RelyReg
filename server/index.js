@@ -123,8 +123,11 @@ app.get('/api/public/bootstrap', (_req, res) => {
     })
     .sort((a, b) => new Date(b.published_at || 0).getTime() - new Date(a.published_at || 0).getTime());
 
+  const publishedPages = db.pages.filter((p) => p.status === 'published' && !p.deleted_at);
+
   res.json({
     settings: db.website_settings,
+    pages: publishedPages,
     services: publishedServices,
     industries: publishedIndustries,
     frameworks: publishedFrameworks,
