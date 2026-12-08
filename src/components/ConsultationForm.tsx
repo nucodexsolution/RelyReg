@@ -50,7 +50,13 @@ const companyTypes = [
   'Other',
 ];
 
-export function ConsultationForm({ defaultService = '' }: { defaultService?: string }) {
+export function ConsultationForm({
+  defaultService = '',
+  source = 'Consultation Form',
+}: {
+  defaultService?: string;
+  source?: string;
+}) {
   const [values, setValues] = useState<FormValues>({
     ...initialValues,
     serviceRequired: defaultService,
@@ -94,7 +100,7 @@ export function ConsultationForm({ defaultService = '' }: { defaultService?: str
 
     const res = await submitPublicEnquiry({
       ...values,
-      source: 'Consultation Form',
+      source,
       website: honeypot,
     });
 

@@ -693,8 +693,32 @@ if ($route === '/enquiries' && $method === 'POST') {
         'created_at' => $ts,
     ]);
     writeDb($db);
+
+    // Send email notification to official email (default: contact@relyreg.com)
+    $recipient = trim($db['website_settings']['official_email'] ?? '') ?: 'contact@relyreg.com';
+    $subject = "[RelyReg Enquiry $ref] $service - $companyName";
+    $emailBody = "New Consultation / Contact Enquiry Received\r\n"
+        . "--------------------------------------------\r\n"
+        . "Reference Code: $ref\r\n"
+        . "Source: " . trim($body['source'] ?? 'Consultation Form') . "\r\n"
+        . "Full Name: $fullName\r\n"
+        . "Company Name: $companyName\r\n"
+        . "Business Email: $email\r\n"
+        . "Contact Number: $phone\r\n"
+        . "Country: $country\r\n"
+        . "Company Type: " . (trim($body['companyType'] ?? '') ?: 'N/A') . "\r\n"
+        . "Service Required: $service\r\n"
+        . "Product Type: " . (trim($body['productType'] ?? '') ?: 'N/A') . "\r\n"
+        . "\r\nMessage:\r\n$message\r\n";
+
+    $headers = "From: RelyReg Website <noreply@relyreg.com>\r\n"
+        . "Reply-To: $email\r\n"
+        . "Content-Type: text/plain; charset=UTF-8\r\n";
+
+    $mailSent = @mail($recipient, $subject, $emailBody, $headers);
+
     http_response_code(201);
-    echo json_encode(['ok' => true, 'referenceCode' => $ref]);
+    echo json_encode(['ok' => true, 'referenceCode' => $ref, 'emailSent' => $mailSent]);
     exit;
 }
 
