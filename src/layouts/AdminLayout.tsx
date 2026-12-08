@@ -41,7 +41,10 @@ interface NavGroup {
 const navGroups: NavGroup[] = [
   {
     label: 'Dashboard',
-    items: [{ label: 'Overview', to: '/admin/dashboard', icon: LayoutDashboard }],
+    items: [
+      { label: 'Overview', to: '/admin/dashboard', icon: LayoutDashboard },
+      { label: 'Live Analytics', to: '/admin/analytics', icon: Activity },
+    ],
   },
   {
     label: 'Website Management',

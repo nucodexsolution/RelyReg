@@ -194,6 +194,8 @@ export function WebsiteSettingsPage() {
     { key: 'social_linkedin', label: 'LinkedIn URL' },
     { key: 'header_cta_text', label: 'Header CTA Text' },
     { key: 'header_cta_url', label: 'Header CTA URL' },
+    { key: 'ga_measurement_id', label: 'Google Analytics 4 Measurement ID (e.g. G-VW5QQ2WNB0)' },
+    { key: 'ga_embed_url', label: 'Looker Studio / GA4 Live Report Embed URL (Optional)' },
     { key: 'copyright_text', label: 'Copyright Text', full: true },
     { key: 'footer_description', label: 'Footer Company Description', full: true },
   ];

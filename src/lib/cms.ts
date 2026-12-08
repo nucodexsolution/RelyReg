@@ -20,6 +20,8 @@ export interface PublicWebsiteSettings {
   header_cta_url: string;
   footer_description: string;
   social_linkedin: string;
+  ga_measurement_id?: string;
+  ga_embed_url?: string;
 }
 
 const defaultPublicSettings: PublicWebsiteSettings = {
@@ -38,6 +40,8 @@ const defaultPublicSettings: PublicWebsiteSettings = {
   footer_description:
     'Your trusted partner in medical device and IVD regulatory affairs, quality management systems, validation, and ongoing compliance excellence.',
   social_linkedin: siteConfig.contact.linkedin,
+  ga_measurement_id: 'G-VW5QQ2WNB0',
+  ga_embed_url: '',
 };
 
 let bootstrapPromise: Promise<any> | null = null;

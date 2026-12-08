@@ -378,6 +378,8 @@ function createInitialDb(): array {
         'header_cta_url' => '/consultation',
         'footer_description' => 'Your trusted partner in medical device and IVD regulatory affairs, quality management systems, validation, and ongoing compliance excellence.',
         'social_linkedin' => 'https://www.linkedin.com/company/relyreg',
+        'ga_measurement_id' => 'G-VW5QQ2WNB0',
+        'ga_embed_url' => '',
         'updated_at' => $ts,
     ];
 
@@ -434,6 +436,7 @@ function createInitialDb(): array {
         'enquiry_notes' => [],
         'enquiry_activities' => [],
         'activity_logs' => [],
+        'analytics_events' => [],
     ];
 }
 
@@ -454,6 +457,15 @@ function readDb(): array {
             $p['sections'] = $defaultBySlug[$p['slug']];
             $changed = true;
         }
+    }
+    if (!isset($db['analytics_events'])) {
+        $db['analytics_events'] = [];
+        $changed = true;
+    }
+    if (!isset($db['website_settings']['ga_measurement_id'])) {
+        $db['website_settings']['ga_measurement_id'] = 'G-VW5QQ2WNB0';
+        $db['website_settings']['ga_embed_url'] = '';
+        $changed = true;
     }
     if ($changed) writeDb($db);
     return $db;
@@ -550,6 +562,43 @@ $method = $_SERVER['REQUEST_METHOD'];
 // Health
 if ($route === '/health' && $method === 'GET') {
     echo json_encode(['ok' => true, 'hosting' => 'Hostinger PHP API', 'timestamp' => nowIso()]);
+    exit;
+}
+
+// Public Analytics Track
+if ($route === '/analytics/track' && $method === 'POST') {
+    $body = jsonBody();
+    $path = substr(trim($body['path'] ?? '/'), 0, 200);
+    if (str_starts_with($path, '/admin')) {
+        echo json_encode(['ok' => true]);
+        exit;
+    }
+    $db = readDb();
+    array_unshift($db['analytics_events'], [
+        'id' => uuid4(),
+        'path' => $path ?: '/',
+        'referrer' => substr(trim($body['referrer'] ?? ''), 0, 250) ?: 'Direct',
+        'device' => ($body['device'] ?? 'Desktop') === 'Mobile' ? 'Mobile' : 'Desktop',
+        'created_at' => nowIso(),
+    ]);
+    if (count($db['analytics_events']) > 2000) {
+        $db['analytics_events'] = array_slice($db['analytics_events'], 0, 2000);
+    }
+    writeDb($db);
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+// Admin Live Analytics
+if ($route === '/admin/analytics' && $method === 'GET') {
+    $db = readDb();
+    requireAuth($db);
+    $events = $db['analytics_events'] ?? [];
+    echo json_encode([
+        'events' => $events,
+        'ga_measurement_id' => $db['website_settings']['ga_measurement_id'] ?? '',
+        'ga_embed_url' => $db['website_settings']['ga_embed_url'] ?? '',
+    ]);
     exit;
 }
 

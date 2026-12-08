@@ -45,6 +45,32 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, hosting: 'Hostinger Node.js', timestamp: new Date().toISOString() });
 });
 
+app.post('/api/analytics/track', (req, res) => {
+  const pathStr = String(req.body?.path || '/').slice(0, 200);
+  if (pathStr.startsWith('/admin')) return res.json({ ok: true });
+  const db = readDb();
+  if (!Array.isArray(db.analytics_events)) db.analytics_events = [];
+  db.analytics_events.unshift({
+    id: crypto.randomUUID(),
+    path: pathStr || '/',
+    referrer: String(req.body?.referrer || '').slice(0, 250) || 'Direct',
+    device: req.body?.device === 'Mobile' ? 'Mobile' : 'Desktop',
+    created_at: new Date().toISOString(),
+  });
+  if (db.analytics_events.length > 2000) db.analytics_events = db.analytics_events.slice(0, 2000);
+  writeDb(db);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/analytics', requireAuth, (_req, res) => {
+  const db = readDb();
+  res.json({
+    events: db.analytics_events || [],
+    ga_measurement_id: db.website_settings?.ga_measurement_id || '',
+    ga_embed_url: db.website_settings?.ga_embed_url || '',
+  });
+});
+
 app.post('/api/auth/login', (req, res) => {
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
