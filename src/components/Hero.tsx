@@ -1,102 +1,102 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Globe2, ShieldCheck, FileCheck2, FlaskConical } from 'lucide-react';
+
+const heroHighlights = [
+  {
+    icon: FileCheck2,
+    title: 'Regulatory Strategy',
+    description: 'CDSCO, EU MDR, EU IVDR & US FDA submission readiness',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Quality Management',
+    description: 'ISO 13485:2016 implementation, SOPs & MDSAP alignment',
+  },
+  {
+    icon: FlaskConical,
+    title: 'Validation & Audits',
+    description: 'IQ/OQ/PQ qualification, internal audits & CAPA support',
+  },
+];
 
 export function Hero() {
   const prefersReduced = useReducedMotion();
 
   return (
-    <section className="relative overflow-hidden bg-[#142D45] text-white">
-      {/* Subtle architectural grid & ambient depth */}
-      <div className="absolute inset-0 bg-regulatory-grid-dark pointer-events-none" />
-      <div
-        className="absolute -top-24 -right-24 w-[460px] h-[460px] rounded-full bg-[#176B9B]/20 blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
+    <section className="relative overflow-hidden bg-[#10253B] text-white">
+      {/* Full-bleed atmospheric background image blended into deep navy */}
+      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <img
+          src="/images/hero-medtech.jpg"
+          alt=""
+          className="w-full h-full object-cover object-center opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0F2338] via-[#10253B]/92 to-[#10253B]/55" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0F2338] via-transparent to-[#0F2338]/40" />
+      </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Column: Clean Editorial Copy */}
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6 space-y-6"
-          >
-            <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.18em] uppercase text-[#16A6A0]">
-              <span className="w-6 h-px bg-[#16A6A0]" />
-              Medical Device &amp; IVD Consulting
-            </div>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-3xl"
+        >
+          {/* Subtle Pill Eyebrow */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/15 text-xs font-medium text-slate-200 mb-7">
+            <Globe2 className="w-3.5 h-3.5 text-[#16A6A0]" />
+            <span>Medical Device Regulatory &amp; Quality Partner &bull; Global Markets</span>
+          </div>
 
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold leading-[1.1] tracking-tight text-white">
-              Navigate Regulatory Complexity.{' '}
-              <span className="text-[#16A6A0]">Achieve Quality Excellence.</span>
-            </h1>
+          {/* Editorial Display Headline */}
+          <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.1] tracking-tight text-white">
+            Navigate Regulatory Complexity. Achieve Quality Excellence.
+          </h1>
 
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-              Practical regulatory strategy, ISO 13485 quality systems, and validation support for global medical technology markets.
-            </p>
+          {/* Concise Supporting Description */}
+          <p className="mt-6 text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+            Delivering structured regulatory strategy, ISO 13485 quality systems, and compliance support to medical device and IVD manufacturers across global markets.
+          </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
-              <Link
-                to="/consultation"
-                className="inline-flex items-center justify-center gap-2 bg-[#16A6A0] hover:bg-[#13918c] text-[#0E2032] font-bold text-sm px-6 py-3.5 rounded-sm transition-colors shadow-sm"
-              >
-                Book a Consultation
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/services"
-                className="inline-flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-white border border-white/25 font-semibold text-sm px-6 py-3.5 rounded-sm transition-colors"
-              >
-                Explore Services
-              </Link>
-            </div>
+          {/* Dual Action Buttons */}
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link
+              to="/services"
+              className="inline-flex items-center justify-center gap-2 bg-[#176B9B] hover:bg-[#1c7db5] text-white font-semibold text-sm px-6 py-3.5 rounded-md transition-colors shadow-sm"
+            >
+              Explore Our Services
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              to="/consultation"
+              className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold text-sm px-6 py-3.5 rounded-md backdrop-blur-sm transition-colors"
+            >
+              Schedule a Consultation
+            </Link>
+          </div>
+        </motion.div>
 
-            {/* Minimal Framework Strip */}
-            <div className="pt-6 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold tracking-wider uppercase text-slate-400">
-              <span>CDSCO</span>
-              <span className="text-white/20">/</span>
-              <span>EU MDR &amp; IVDR</span>
-              <span className="text-white/20">/</span>
-              <span>US FDA</span>
-              <span className="text-white/20">/</span>
-              <span>ISO 13485</span>
-            </div>
-          </motion.div>
-
-          {/* Right Column: Clean Editorial Visual */}
-          <motion.div
-            initial={prefersReduced ? false : { opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-6"
-          >
-            <div className="relative rounded-sm overflow-hidden border border-white/15 shadow-elevated bg-[#0E2032]">
-              <img
-                src="/images/hero-medtech.jpg"
-                alt="Medical device quality assurance engineer inspecting precision diagnostic equipment in laboratory"
-                className="w-full h-[340px] sm:h-[400px] lg:h-[440px] object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0E2032]/85 via-[#0E2032]/15 to-transparent" />
-
-              {/* Single Minimal Floating Caption */}
-              <div className="absolute bottom-5 left-5 right-5 sm:right-auto bg-[#0E2032]/90 backdrop-blur-md border border-white/15 rounded-sm px-4 py-3 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-sm bg-[#16A6A0]/15 text-[#16A6A0] flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
+        {/* Bottom 3-Column Feature Strip */}
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-14 pt-8 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl"
+        >
+          {heroHighlights.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div key={item.title} className="flex items-start gap-3">
+                <Icon className="w-5 h-5 text-[#16A6A0] shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-xs font-bold text-white tracking-wide">
-                    Audit-Ready Regulatory &amp; QMS Partner
-                  </div>
-                  <div className="text-[11px] text-slate-300">
-                    Regulatory Affairs &middot; ISO 13485 &middot; Validation
-                  </div>
+                  <h2 className="font-heading text-sm font-bold text-white">{item.title}</h2>
+                  <p className="mt-1 text-xs text-slate-400 leading-relaxed">{item.description}</p>
                 </div>
               </div>
-            </div>
-          </motion.div>
-        </div>
+            );
+          })}
+        </motion.div>
       </div>
     </section>
   );
