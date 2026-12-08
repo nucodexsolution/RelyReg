@@ -50,8 +50,8 @@ const organizationSchema = {
   '@type': 'ProfessionalService',
   name: 'RelyReg',
   alternateName: 'RelyReg Regulatory & Compliance Experts',
-  url: 'https://relyreg.com',
-  logo: 'https://relyreg.com/Logo.png',
+  url: 'https://new.relyreg.com',
+  logo: 'https://new.relyreg.com/Logo.png',
   telephone: '+919601893213',
   email: 'contact@relyreg.com',
   address: {

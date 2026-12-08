@@ -25,7 +25,7 @@ export function useDocumentMeta({ title, description, canonicalPath }: DocumentM
         canonical.setAttribute('rel', 'canonical');
         document.head.appendChild(canonical);
       }
-      canonical.setAttribute('href', `https://relyreg.com${canonicalPath}`);
+      canonical.setAttribute('href', `https://new.relyreg.com${canonicalPath}`);
     }
   }, [title, description, canonicalPath]);
 }

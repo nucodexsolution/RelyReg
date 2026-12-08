@@ -67,7 +67,7 @@ export function ArticleDetails() {
     publisher: {
       '@type': 'Organization',
       name: 'RelyReg',
-      url: 'https://relyreg.com',
+      url: 'https://new.relyreg.com',
     },
   };
 

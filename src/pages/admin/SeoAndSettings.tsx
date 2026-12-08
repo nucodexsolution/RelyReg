@@ -119,7 +119,7 @@ export function SeoManager() {
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#687787] mb-3">Search Engine Preview</p>
             <div className="text-lg font-medium text-[#1a0dab] truncate">{seoTitle || 'RelyReg'}</div>
             <div className="text-xs text-[#006621] mt-0.5">
-              https://relyreg.com/{selectedType === 'services' ? `services/${slug}` : slug === 'home' ? '' : slug}
+              https://new.relyreg.com/{selectedType === 'services' ? `services/${slug}` : slug === 'home' ? '' : slug}
             </div>
             <p className="text-xs text-[#545454] mt-1 line-clamp-2">{seoDesc || 'Configure a meta description.'}</p>
           </div>

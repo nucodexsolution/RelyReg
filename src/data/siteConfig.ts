@@ -2,7 +2,7 @@ export const siteConfig = {
   brandName: 'RelyReg',
   alternateName: 'RelyReg Regulatory & Compliance Experts',
   tagline: 'Your Trusted Partner in Medical Device Regulatory & Quality Excellence.',
-  domain: 'https://relyreg.com',
+  domain: 'https://new.relyreg.com',
   logo: '/Logo.png',
   contact: {
     email: 'contact@relyreg.com',
