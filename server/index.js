@@ -552,7 +552,7 @@ app.put('/api/admin/profile', requireAuth, (req, res) => {
 // ============================================================================
 if (fs.existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR));
-  app.get('*', (_req, res) => {
+  app.use((_req, res) => {
     res.sendFile(path.join(DIST_DIR, 'index.html'));
   });
 }
