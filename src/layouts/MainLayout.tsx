@@ -2,6 +2,7 @@ import { ReactNode, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { WhatsAppFloat } from '../components/WhatsAppFloat';
 
 export function MainLayout({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation();
@@ -22,6 +23,7 @@ export function MainLayout({ children }: { children: ReactNode }) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
+      <WhatsAppFloat />
     </div>
   );
 }
