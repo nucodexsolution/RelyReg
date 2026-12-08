@@ -13,6 +13,8 @@ dist-ssr/
 # Runtime server data & uploads
 server/data/
 server/uploads/
+public/api/data/
+public/uploads/
 
 # Editor & OS files
 .DS_Store
