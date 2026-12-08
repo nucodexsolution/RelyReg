@@ -4,10 +4,11 @@ import { ServiceCard } from '../components/ServiceCard';
 import { RegulatoryFramework } from '../components/RegulatoryFramework';
 import { CTASection } from '../components/CTASection';
 import { RevealSection, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
-import { services } from '../data/services';
+import { useCms } from '../contexts/CmsContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function Services() {
+  const { services } = useCms();
   useDocumentMeta({
     title: 'Regulatory & Quality Consulting Services | RelyReg',
     description:

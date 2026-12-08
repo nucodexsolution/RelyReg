@@ -1,11 +1,13 @@
 import { useState, useMemo } from 'react';
 import { Search, Info } from 'lucide-react';
-import { articles, articleCategories, ArticleCategory } from '../data/articles';
+import { articleCategories, ArticleCategory } from '../data/articles';
+import { useCms } from '../contexts/CmsContext';
 import { ArticleCard } from '../components/ArticleCard';
 import { CTASection } from '../components/CTASection';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function Resources() {
+  const { articles } = useCms();
   useDocumentMeta({
     title: 'Regulatory Blogs & Insights | RelyReg',
     description:

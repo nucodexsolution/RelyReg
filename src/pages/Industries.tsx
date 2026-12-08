@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Activity, Microscope, Rocket, Cpu } from 'lucide-react';
-import { industries } from '../data/industries';
+import { useCms } from '../contexts/CmsContext';
 import { CTASection } from '../components/CTASection';
 import { RevealSection } from '../components/MotionPrimitives';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
@@ -13,6 +13,7 @@ const iconMap = {
 };
 
 export function Industries() {
+  const { industries } = useCms();
   useDocumentMeta({
     title: 'Industries We Support | Medical Devices, IVD & MedTech | RelyReg',
     description:

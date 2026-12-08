@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, Send, Mail } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
+import { submitPublicEnquiry } from '../lib/cms';
 
 interface FormValues {
   fullName: string;
@@ -54,6 +55,7 @@ export function ConsultationForm({ defaultService = '' }: { defaultService?: str
     ...initialValues,
     serviceRequired: defaultService,
   });
+  const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<Partial<Record<keyof FormValues, string>>>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
@@ -87,38 +89,26 @@ export function ConsultationForm({ defaultService = '' }: { defaultService?: str
     e.preventDefault();
     if (!validate()) return;
 
-    const endpoint = import.meta.env.VITE_CONSULTATION_API_URL as string | undefined;
-    if (!endpoint) {
-      setStatus('error');
-      setStatusMessage(
-        'Form submission endpoint is not configured yet (VITE_CONSULTATION_API_URL). Please send your enquiry directly via email using the link below.'
-      );
-      return;
-    }
-
     setStatus('submitting');
     setStatusMessage('');
 
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
+    const res = await submitPublicEnquiry({
+      ...values,
+      source: 'Consultation Form',
+      website: honeypot,
+    });
 
-      if (!response.ok) {
-        throw new Error(`Request failed with status ${response.status}`);
-      }
-
+    if (res.ok) {
       setStatus('success');
       setStatusMessage(
-        'Thank you. Your consultation request has been submitted. Our team will review your requirements and respond shortly.'
+        `Thank you. Your consultation request${res.referenceCode ? ` (Ref: ${res.referenceCode})` : ''} has been submitted. Our team will review your requirements and respond shortly.`
       );
       setValues(initialValues);
-    } catch {
+    } else {
       setStatus('error');
       setStatusMessage(
-        'We could not submit your enquiry to the server right now. Please email our team directly using the fallback link below.'
+        res.error ||
+          'We could not submit your enquiry right now. Please email our team directly using the fallback link below.'
       );
     }
   };
@@ -340,6 +330,17 @@ export function ConsultationForm({ defaultService = '' }: { defaultService?: str
         <Send className="w-4 h-4" />
         {status === 'submitting' ? 'Submitting...' : 'Submit Consultation Request'}
       </button>
+
+      {/* Anti-spam honeypot */}
+      <input
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+        className="hidden"
+        aria-hidden="true"
+      />
     </form>
   );
 }

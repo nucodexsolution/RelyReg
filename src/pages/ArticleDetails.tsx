@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Clock, Share2, Check, User, AlertTriangle } from 'lucide-react';
-import { getArticleBySlug, articles } from '../data/articles';
+import { useCms } from '../contexts/CmsContext';
 import { ArticleCard } from '../components/ArticleCard';
 import { CTASection } from '../components/CTASection';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function ArticleDetails() {
   const { slug } = useParams<{ slug: string }>();
-  const article = slug ? getArticleBySlug(slug) : undefined;
+  const { articles } = useCms();
+  const article = slug ? articles.find((a) => a.slug === slug) : undefined;
   const [copied, setCopied] = useState(false);
 
   useDocumentMeta({

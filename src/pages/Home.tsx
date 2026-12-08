@@ -17,9 +17,7 @@ import { ProcessTimeline } from '../components/ProcessTimeline';
 import { ArticleCard } from '../components/ArticleCard';
 import { CTASection } from '../components/CTASection';
 import { RevealSection, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
-import { services } from '../data/services';
-import { industries } from '../data/industries';
-import { articles } from '../data/articles';
+import { useCms } from '../contexts/CmsContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 const benefits = [
@@ -62,6 +60,7 @@ const benefits = [
 ];
 
 export function Home() {
+  const { services, industries, articles } = useCms();
   useDocumentMeta({
     title: 'RelyReg | Medical Device Regulatory & Quality Consulting',
     description:

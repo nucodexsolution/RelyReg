@@ -9,11 +9,20 @@
     "preview": "node ./node_modules/vite/bin/vite.js preview --port 1006 --host"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/extension-link": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "framer-motion": "^11.11.17",
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.0"
+    "react-hook-form": "^7.93.0",
+    "react-router-dom": "^7.18.0",
+    "recharts": "^3.11.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",

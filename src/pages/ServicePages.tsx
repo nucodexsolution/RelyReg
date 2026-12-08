@@ -1,8 +1,9 @@
-import { getServiceBySlug } from '../data/services';
+import { useCms } from '../contexts/CmsContext';
 import { ServiceDetailTemplate } from './ServiceDetailTemplate';
 
 function ServiceBySlug({ slug }: { slug: string }) {
-  const service = getServiceBySlug(slug);
+  const { services } = useCms();
+  const service = services.find((s) => s.slug === slug);
   if (!service) return null;
   return <ServiceDetailTemplate service={service} />;
 }

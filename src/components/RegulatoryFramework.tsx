@@ -1,10 +1,11 @@
 import { Info } from 'lucide-react';
-import { regulatoryFrameworks } from '../data/regulations';
+import { useCms } from '../contexts/CmsContext';
 import { RevealSection, StaggerGrid, StaggerItem } from './MotionPrimitives';
 
 export function RegulatoryFramework() {
-  const regionalFrameworks = regulatoryFrameworks.filter((fw) => fw.region !== 'International');
-  const internationalStandards = regulatoryFrameworks.filter((fw) => fw.region === 'International');
+  const { frameworks } = useCms();
+  const regionalFrameworks = frameworks.filter((fw) => fw.region !== 'International');
+  const internationalStandards = frameworks.filter((fw) => fw.region === 'International');
 
   return (
     <section className="py-20 lg:py-24 bg-[#F5F8FA] border-y border-slate-200/80">
