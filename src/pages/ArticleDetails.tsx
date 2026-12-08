@@ -85,8 +85,8 @@ export function ArticleDetails() {
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <Link to="/resources" className="hover:text-[#142D45]">
-              Resources
+            <Link to="/blogs" className="hover:text-[#142D45]">
+              Blogs
             </Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="text-[#176B9B] font-medium truncate">{article.category}</span>
@@ -174,11 +174,11 @@ export function ArticleDetails() {
 
           <div className="pt-8 border-t border-slate-200 flex items-center justify-between">
             <Link
-              to="/resources"
+              to="/blogs"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#176B9B] hover:text-[#142D45]"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back to All Articles
+              Back to All Blog Posts
             </Link>
           </div>
         </div>

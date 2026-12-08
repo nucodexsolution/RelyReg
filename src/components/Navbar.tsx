@@ -192,12 +192,14 @@ export function Navbar() {
               Industries
             </Link>
             <Link
-              to="/resources"
+              to="/blogs"
               className={`text-sm font-medium transition-colors ${
-                isActive('/resources') ? 'text-[#176B9B] font-semibold' : 'text-[#1C2D3D] hover:text-[#176B9B]'
+                isActive('/blogs') || isActive('/resources')
+                  ? 'text-[#176B9B] font-semibold'
+                  : 'text-[#1C2D3D] hover:text-[#176B9B]'
               }`}
             >
-              Resources
+              Blogs
             </Link>
             <Link
               to="/contact"
@@ -289,10 +291,10 @@ export function Navbar() {
               Industries
             </Link>
             <Link
-              to="/resources"
+              to="/blogs"
               className="block px-3 py-2.5 text-sm font-medium text-[#1C2D3D] hover:bg-[#F5F8FA] rounded-sm"
             >
-              Resources
+              Blogs
             </Link>
             <Link
               to="/contact"

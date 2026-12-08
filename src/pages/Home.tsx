@@ -168,10 +168,35 @@ export function Home() {
 
           <StaggerGrid className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {services.map((service) => (
-              <StaggerItem key={service.id}>
+              <StaggerItem key={service.id} className="h-full">
                 <ServiceCard service={service} />
               </StaggerItem>
             ))}
+            <StaggerItem className="h-full">
+              <div className="h-full flex flex-col justify-between bg-[#142D45] text-white border border-[#142D45] rounded-sm p-7">
+                <div>
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#16A6A0] mb-4">
+                    Tailored Advisory
+                  </span>
+                  <h3 className="font-heading text-xl font-bold text-white leading-snug">
+                    Not Sure Which Regulatory Pathway Applies?
+                  </h3>
+                  <p className="text-sm text-slate-300 leading-relaxed mt-3">
+                    Share your device classification, target markets, and current QMS status to receive a structured regulatory and quality roadmap.
+                  </p>
+                </div>
+
+                <div className="mt-7 pt-5 border-t border-white/15">
+                  <Link
+                    to="/consultation"
+                    className="inline-flex items-center gap-2 bg-[#16A6A0] hover:bg-[#13918c] text-[#0E2032] font-bold text-sm px-5 py-2.5 rounded-sm transition-colors"
+                  >
+                    Schedule a Consultation
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </StaggerItem>
           </StaggerGrid>
         </div>
       </section>
@@ -244,20 +269,20 @@ export function Home() {
           <RevealSection className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#16A6A0] mb-3">
-                Resources &amp; Insights
+                Regulatory Blogs
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#142D45] leading-tight">
                 Knowledge That Supports Better Compliance.
               </h2>
               <p className="mt-3 text-sm text-[#687787]">
-                Technical notes and introductory guides on medical device regulations, quality systems, and validation. Demonstration drafts are clearly marked.
+                Technical blog posts and introductory guides on medical device regulations, quality systems, and validation. Demonstration drafts are clearly marked.
               </p>
             </div>
             <Link
-              to="/resources"
+              to="/blogs"
               className="inline-flex items-center gap-2 text-sm font-semibold text-[#176B9B] hover:text-[#142D45] transition-colors shrink-0"
             >
-              Explore Knowledge Centre
+              View All Blog Posts
               <ArrowRight className="w-4 h-4" />
             </Link>
           </RevealSection>

@@ -73,8 +73,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/resources" className="text-slate-400 hover:text-[#16A6A0] transition-colors">
-                  Resources
+                <Link to="/blogs" className="text-slate-400 hover:text-[#16A6A0] transition-colors">
+                  Blogs
                 </Link>
               </li>
               <li>

@@ -26,7 +26,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
   const Icon = iconMap[service.iconName];
 
   return (
-    <article className="group flex flex-col justify-between bg-white border border-slate-200 rounded-sm p-7 transition-all duration-200 hover:border-[#176B9B] hover:shadow-card">
+    <article className="group h-full flex flex-col justify-between bg-white border border-slate-200 rounded-sm p-7 transition-all duration-200 hover:border-[#176B9B] hover:shadow-card">
       <div>
         <div className="w-11 h-11 rounded-sm bg-[#F5F8FA] border border-slate-200/80 text-[#176B9B] flex items-center justify-center mb-5 group-hover:bg-[#142D45] group-hover:text-white group-hover:border-[#142D45] transition-colors">
           <Icon className="w-5 h-5" />

@@ -55,6 +55,8 @@ export function App() {
           <Route path="/services/audit-compliance" element={<AuditCompliance />} />
           <Route path="/services/ongoing-qms-support" element={<OngoingQMS />} />
           <Route path="/industries" element={<Industries />} />
+          <Route path="/blogs" element={<Resources />} />
+          <Route path="/blogs/:slug" element={<ArticleDetails />} />
           <Route path="/resources" element={<Resources />} />
           <Route path="/resources/:slug" element={<ArticleDetails />} />
           <Route path="/contact" element={<Contact />} />

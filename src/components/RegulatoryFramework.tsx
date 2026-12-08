@@ -3,6 +3,9 @@ import { regulatoryFrameworks } from '../data/regulations';
 import { RevealSection, StaggerGrid, StaggerItem } from './MotionPrimitives';
 
 export function RegulatoryFramework() {
+  const regionalFrameworks = regulatoryFrameworks.filter((fw) => fw.region !== 'International');
+  const internationalStandards = regulatoryFrameworks.filter((fw) => fw.region === 'International');
+
   return (
     <section className="py-20 lg:py-24 bg-[#F5F8FA] border-y border-slate-200/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -18,42 +21,91 @@ export function RegulatoryFramework() {
           </p>
         </RevealSection>
 
-        <StaggerGrid className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {regulatoryFrameworks.map((fw) => (
-            <StaggerItem key={fw.id}>
-              <div className="h-full bg-white border border-slate-200 rounded-sm p-6 flex flex-col justify-between hover:border-[#176B9B] transition-colors">
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 bg-[#142D45] text-white rounded-sm">
-                      {fw.region}
-                    </span>
-                    <span className="font-heading text-sm font-extrabold text-[#176B9B]">
-                      {fw.code}
-                    </span>
+        {/* Row 1: 4 Regional Regulatory Authorities */}
+        <div className="mt-12">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#687787] mb-4">
+            Regional Regulatory Frameworks
+          </p>
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {regionalFrameworks.map((fw) => (
+              <StaggerItem key={fw.id} className="h-full">
+                <div className="h-full bg-white border border-slate-200 rounded-sm p-6 flex flex-col justify-between hover:border-[#176B9B] transition-colors">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 bg-[#142D45] text-white rounded-sm">
+                        {fw.region}
+                      </span>
+                      <span className="font-heading text-sm font-extrabold text-[#176B9B]">
+                        {fw.code}
+                      </span>
+                    </div>
+
+                    <h3 className="font-heading text-base font-bold text-[#142D45] leading-snug">
+                      {fw.fullName}
+                    </h3>
+                    <p className="mt-2.5 text-sm text-[#687787] leading-relaxed">
+                      {fw.description}
+                    </p>
                   </div>
 
-                  <h3 className="font-heading text-lg font-bold text-[#142D45]">
-                    {fw.fullName}
-                  </h3>
-                  <p className="mt-2.5 text-sm text-[#687787] leading-relaxed">
-                    {fw.description}
-                  </p>
+                  <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5">
+                    {fw.focusAreas.map((area) => (
+                      <span
+                        key={area}
+                        className="text-[11px] font-medium text-[#1C2D3D] bg-[#F5F8FA] px-2.5 py-1 rounded-sm border border-slate-200/70"
+                      >
+                        {area}
+                      </span>
+                    ))}
+                  </div>
                 </div>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
 
-                <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5">
-                  {fw.focusAreas.map((area) => (
-                    <span
-                      key={area}
-                      className="text-[11px] font-medium text-[#1C2D3D] bg-[#F5F8FA] px-2.5 py-1 rounded-sm border border-slate-200/70"
-                    >
-                      {area}
-                    </span>
-                  ))}
+        {/* Row 2: 3 International Standards */}
+        <div className="mt-8">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#687787] mb-4">
+            International Quality &amp; Risk Standards
+          </p>
+          <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {internationalStandards.map((fw) => (
+              <StaggerItem key={fw.id} className="h-full">
+                <div className="h-full bg-white border border-slate-200 rounded-sm p-6 flex flex-col justify-between hover:border-[#176B9B] transition-colors">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 bg-[#176B9B] text-white rounded-sm">
+                        {fw.region}
+                      </span>
+                      <span className="font-heading text-sm font-extrabold text-[#176B9B]">
+                        {fw.code}
+                      </span>
+                    </div>
+
+                    <h3 className="font-heading text-base font-bold text-[#142D45] leading-snug">
+                      {fw.fullName}
+                    </h3>
+                    <p className="mt-2.5 text-sm text-[#687787] leading-relaxed">
+                      {fw.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap gap-1.5">
+                    {fw.focusAreas.map((area) => (
+                      <span
+                        key={area}
+                        className="text-[11px] font-medium text-[#1C2D3D] bg-[#F5F8FA] px-2.5 py-1 rounded-sm border border-slate-200/70"
+                      >
+                        {area}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
 
         <RevealSection className="mt-8">
           <div className="flex items-start gap-3 bg-white border border-slate-200 rounded-sm p-4 sm:p-5 text-xs sm:text-sm text-[#687787]">

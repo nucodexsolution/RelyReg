@@ -7,10 +7,10 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function Resources() {
   useDocumentMeta({
-    title: 'Knowledge Centre & Regulatory Insights | RelyReg',
+    title: 'Regulatory Blogs & Insights | RelyReg',
     description:
-      'Technical articles and regulatory guidance on ISO 13485, EU MDR, EU IVDR, CDSCO, ISO 14971, sterilization validation, internal audits, and CAPA.',
-    canonicalPath: '/resources',
+      'Technical blog posts and regulatory guidance on ISO 13485, EU MDR, EU IVDR, CDSCO, ISO 14971, sterilization validation, internal audits, and CAPA.',
+    canonicalPath: '/blogs',
   });
 
   const [query, setQuery] = useState('');
@@ -37,7 +37,7 @@ export function Resources() {
         <div className="absolute inset-0 bg-regulatory-grid-dark pointer-events-none" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#16A6A0] mb-3">
-            Resources &amp; Knowledge Centre
+            Regulatory Blogs &amp; Technical Insights
           </p>
           <h1 className="font-heading text-3xl sm:text-5xl font-extrabold max-w-3xl leading-tight">
             Knowledge That Supports Better Compliance.

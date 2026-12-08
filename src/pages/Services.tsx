@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { ServiceCard } from '../components/ServiceCard';
 import { RegulatoryFramework } from '../components/RegulatoryFramework';
 import { CTASection } from '../components/CTASection';
@@ -43,10 +45,34 @@ export function Services() {
 
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {services.map((service) => (
-              <StaggerItem key={service.id}>
+              <StaggerItem key={service.id} className="h-full">
                 <ServiceCard service={service} />
               </StaggerItem>
             ))}
+            <StaggerItem className="h-full">
+              <div className="h-full flex flex-col justify-between bg-[#142D45] text-white border border-[#142D45] rounded-sm p-7">
+                <div>
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#16A6A0] mb-4">
+                    Tailored Advisory
+                  </span>
+                  <h3 className="font-heading text-xl font-bold text-white leading-snug">
+                    Need a Custom Regulatory &amp; QMS Roadmap?
+                  </h3>
+                  <p className="text-sm text-slate-300 leading-relaxed mt-3">
+                    Discuss your product type, target markets, and compliance timeline with our consulting team.
+                  </p>
+                </div>
+                <div className="mt-7 pt-5 border-t border-white/15">
+                  <Link
+                    to="/consultation"
+                    className="inline-flex items-center gap-2 bg-[#16A6A0] hover:bg-[#13918c] text-[#0E2032] font-bold text-sm px-5 py-2.5 rounded-sm transition-colors"
+                  >
+                    Schedule a Consultation
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </StaggerItem>
           </StaggerGrid>
         </div>
       </section>
