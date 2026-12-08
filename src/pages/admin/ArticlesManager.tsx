@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Plus, Edit, Trash2, Save, Eye } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { logAdminActivity } from '../../lib/cms';
+import { apiFetch } from '../../lib/api';
 import { useToast } from '../../contexts/ToastContext';
 import { useCms } from '../../contexts/CmsContext';
 import { RichTextEditor } from '../../components/admin/RichTextEditor';
@@ -17,6 +16,7 @@ import {
 
 export function ArticlesList() {
   const [articles, setArticles] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<any>(null);
@@ -24,15 +24,14 @@ export function ArticlesList() {
   const { refreshCms } = useCms();
 
   const load = async () => {
-    if (!supabase) return setLoading(false);
     setLoading(true);
-    const { data, error } = await supabase
-      .from('articles')
-      .select('*, article_categories(name)')
-      .is('deleted_at', null)
-      .order('updated_at', { ascending: false });
-    if (error) notify('error', error.message);
-    setArticles(data || []);
+    const [aRes, cRes] = await Promise.all([
+      apiFetch<{ items: any[] }>('/api/admin/articles'),
+      apiFetch<{ items: any[] }>('/api/admin/categories'),
+    ]);
+    if (aRes.error) notify('error', aRes.error);
+    setArticles(aRes.data?.items || []);
+    setCategories(cRes.data?.items || []);
     setLoading(false);
   };
 
@@ -41,9 +40,8 @@ export function ArticlesList() {
   }, []);
 
   const handleDelete = async () => {
-    if (!supabase || !deleteTarget) return;
-    await supabase.from('articles').update({ deleted_at: new Date().toISOString() }).eq('id', deleteTarget.id);
-    await logAdminActivity('Deleted Article', 'article', deleteTarget.id, { title: deleteTarget.title });
+    if (!deleteTarget) return;
+    await apiFetch(`/api/admin/articles/${deleteTarget.id}`, { method: 'DELETE' });
     notify('success', 'Article deleted.');
     setDeleteTarget(null);
     await refreshCms();
@@ -51,9 +49,7 @@ export function ArticlesList() {
   };
 
   const filtered = articles.filter(
-    (a) =>
-      a.title.toLowerCase().includes(search.toLowerCase()) ||
-      a.slug.toLowerCase().includes(search.toLowerCase())
+    (a) => a.title.toLowerCase().includes(search.toLowerCase()) || a.slug.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -61,14 +57,9 @@ export function ArticlesList() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <AdminBreadcrumb items={[{ label: 'Articles / Blog' }]} />
-          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">
-            Blog &amp; Knowledge Centre
-          </h1>
+          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">Blog &amp; Knowledge Centre</h1>
         </div>
-        <Link
-          to="/admin/articles/create"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm"
-        >
+        <Link to="/admin/articles/create" className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm">
           <Plus className="w-4 h-4" /> Create Article
         </Link>
       </div>
@@ -78,10 +69,7 @@ export function ArticlesList() {
       {loading ? (
         <LoadingSkeleton />
       ) : filtered.length === 0 ? (
-        <EmptyState
-          title="No Blog Articles Yet"
-          description="Create your first regulatory or quality management blog post."
-        />
+        <EmptyState title="No Blog Articles Yet" description="Create your first regulatory or quality management blog post." />
       ) : (
         <div className="bg-white border border-[#E5EAF0] rounded-sm overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -96,7 +84,7 @@ export function ArticlesList() {
             </thead>
             <tbody className="divide-y divide-[#E5EAF0]">
               {filtered.map((a) => {
-                const cat = Array.isArray(a.article_categories) ? a.article_categories[0] : a.article_categories;
+                const cat = categories.find((c) => c.id === a.category_id);
                 return (
                   <tr key={a.id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5">
@@ -105,32 +93,13 @@ export function ArticlesList() {
                     </td>
                     <td className="px-5 py-3.5 text-xs text-[#687787]">{cat?.name || 'Uncategorized'}</td>
                     <td className="px-5 py-3.5"><StatusBadge status={a.status} /></td>
-                    <td className="px-5 py-3.5 text-xs text-[#687787]">
-                      {new Date(a.updated_at).toLocaleDateString()}
-                    </td>
+                    <td className="px-5 py-3.5 text-xs text-[#687787]">{new Date(a.updated_at).toLocaleDateString()}</td>
                     <td className="px-5 py-3.5 text-right space-x-2">
                       {a.status === 'published' && (
-                        <Link
-                          to={`/blogs/${a.slug}`}
-                          target="_blank"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </Link>
+                        <Link to={`/blogs/${a.slug}`} target="_blank" className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm"><Eye className="w-3.5 h-3.5" /></Link>
                       )}
-                      <Link
-                        to={`/admin/articles/${a.id}/edit`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-[#E5EAF0] rounded-sm hover:border-[#176B9B]"
-                      >
-                        <Edit className="w-3.5 h-3.5" /> Edit
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(a)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm text-red-600"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <Link to={`/admin/articles/${a.id}/edit`} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-[#E5EAF0] rounded-sm hover:border-[#176B9B]"><Edit className="w-3.5 h-3.5" /> Edit</Link>
+                      <button type="button" onClick={() => setDeleteTarget(a)} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
                     </td>
                   </tr>
                 );
@@ -176,43 +145,37 @@ export function ArticleEditor() {
   const [seoDescription, setSeoDescription] = useState('');
 
   useEffect(() => {
-    if (!supabase) return setLoading(false);
-    supabase.from('article_categories').select('*').order('name').then(({ data }) => {
-      setCategories(data || []);
+    apiFetch<{ items: any[] }>('/api/admin/categories').then(({ data }) => {
+      setCategories(data?.items || []);
     });
 
     if (!isNew) {
-      supabase
-        .from('articles')
-        .select('*')
-        .eq('id', id)
-        .single()
-        .then(({ data }) => {
-          if (data) {
-            setTitle(data.title);
-            setSlug(data.slug);
-            setExcerpt(data.excerpt || '');
-            setContentHtml(data.content_html || '');
-            setCategoryId(data.category_id || '');
-            setFeaturedImage(data.featured_image || '');
-            setAuthorName(data.author_name || '');
-            setAuthorRole(data.author_role || '');
-            setReadingTime(data.reading_time || '5 min read');
-            setScheduledAt(data.scheduled_at ? data.scheduled_at.slice(0, 16) : '');
-            setSeoTitle(data.seo_title || '');
-            setSeoDescription(data.seo_description || '');
-          }
-          setLoading(false);
-        });
+      apiFetch<{ item: any }>(`/api/admin/articles/${id}`).then(({ data }) => {
+        if (data?.item) {
+          const d = data.item;
+          setTitle(d.title);
+          setSlug(d.slug);
+          setExcerpt(d.excerpt || '');
+          setContentHtml(d.content_html || '');
+          setCategoryId(d.category_id || '');
+          setFeaturedImage(d.featured_image || '');
+          setAuthorName(d.author_name || '');
+          setAuthorRole(d.author_role || '');
+          setReadingTime(d.reading_time || '5 min read');
+          setScheduledAt(d.scheduled_at ? d.scheduled_at.slice(0, 16) : '');
+          setSeoTitle(d.seo_title || '');
+          setSeoDescription(d.seo_description || '');
+        }
+        setLoading(false);
+      });
     }
   }, [id, isNew]);
 
   const handleSave = async (status: 'draft' | 'scheduled' | 'published') => {
-    if (!supabase) return notify('error', 'Supabase is not configured.');
     if (!title.trim() || !slug.trim()) return notify('error', 'Title and URL slug are required.');
 
     setSaving(true);
-    const payload: Record<string, unknown> = {
+    const payload = {
       title: title.trim(),
       slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-'),
       excerpt: excerpt.trim() || null,
@@ -229,15 +192,13 @@ export function ArticleEditor() {
       seo_description: seoDescription.trim() || null,
     };
 
-    const res = isNew
-      ? await supabase.from('articles').insert(payload).select('id').single()
-      : await supabase.from('articles').update(payload).eq('id', id);
+    const { error } = isNew
+      ? await apiFetch('/api/admin/articles', { method: 'POST', body: JSON.stringify(payload) })
+      : await apiFetch(`/api/admin/articles/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
 
     setSaving(false);
-    if (res.error) return notify('error', res.error.message);
+    if (error) return notify('error', error);
 
-    const recordId = isNew ? (res.data as { id: string }).id : id;
-    await logAdminActivity(isNew ? 'Created Article' : 'Updated Article', 'article', recordId, { title, status });
     await refreshCms();
     notify('success', `Article ${status === 'published' ? 'published' : 'saved'}.`);
     navigate('/admin/articles');
@@ -251,34 +212,17 @@ export function ArticleEditor() {
         <div>
           <AdminBreadcrumb items={[{ label: 'Articles', to: '/admin/articles' }, { label: isNew ? 'Create' : 'Edit' }]} />
           <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">
-            {isNew ? 'Create Blog Article' : `Edit Article`}
+            {isNew ? 'Create Blog Article' : 'Edit Article'}
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => handleSave('draft')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white border border-[#E5EAF0] rounded-sm"
-          >
+          <button type="button" disabled={saving} onClick={() => handleSave('draft')} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white border border-[#E5EAF0] rounded-sm">
             <Save className="w-3.5 h-3.5" /> Save Draft
           </button>
           {scheduledAt && (
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleSave('scheduled')}
-              className="px-4 py-2 text-xs font-semibold bg-[#176B9B] text-white rounded-sm"
-            >
-              Schedule
-            </button>
+            <button type="button" disabled={saving} onClick={() => handleSave('scheduled')} className="px-4 py-2 text-xs font-semibold bg-[#176B9B] text-white rounded-sm">Schedule</button>
           )}
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => handleSave('published')}
-            className="px-4 py-2 text-xs font-semibold bg-[#142D45] hover:bg-[#176B9B] text-white rounded-sm"
-          >
+          <button type="button" disabled={saving} onClick={() => handleSave('published')} className="px-4 py-2 text-xs font-semibold bg-[#142D45] hover:bg-[#176B9B] text-white rounded-sm">
             Publish Article
           </button>
         </div>
@@ -294,9 +238,7 @@ export function ArticleEditor() {
                 value={title}
                 onChange={(e) => {
                   setTitle(e.target.value);
-                  if (isNew) {
-                    setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
-                  }
+                  if (isNew) setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
                 }}
                 className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
               />
@@ -323,9 +265,7 @@ export function ArticleEditor() {
               <label className="block text-xs font-semibold mb-1">Category</label>
               <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full px-3 py-2 text-xs border border-[#E5EAF0] rounded-sm bg-white">
                 <option value="">Select category</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
             <div>

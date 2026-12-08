@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Save } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { logAdminActivity } from '../../lib/cms';
+import { apiFetch } from '../../lib/api';
 import { useToast } from '../../contexts/ToastContext';
 import { useCms } from '../../contexts/CmsContext';
 import { AdminBreadcrumb, LoadingSkeleton } from '../../components/admin/AdminUI';
@@ -16,19 +15,16 @@ export function SeoManager() {
   const [slug, setSlug] = useState('');
   const [canonicalUrl, setCanonicalUrl] = useState('');
   const [ogImage, setOgImage] = useState('');
-  const [indexable, setIndexable] = useState(true);
-  const [followable, setFollowable] = useState(true);
   const [loading, setLoading] = useState(true);
   const { notify } = useToast();
 
   useEffect(() => {
-    if (!supabase) return setLoading(false);
     Promise.all([
-      supabase.from('pages').select('*').is('deleted_at', null).order('title'),
-      supabase.from('services').select('*').is('deleted_at', null).order('display_order'),
+      apiFetch<{ items: any[] }>('/api/admin/pages'),
+      apiFetch<{ items: any[] }>('/api/admin/services'),
     ]).then(([pRes, sRes]) => {
-      const p = pRes.data || [];
-      const s = sRes.data || [];
+      const p = pRes.data?.items || [];
+      const s = sRes.data?.items || [];
       setPages(p);
       setServices(s);
       if (p[0]) loadRecord(p[0]);
@@ -43,30 +39,23 @@ export function SeoManager() {
     setSlug(rec.slug || '');
     setCanonicalUrl(rec.canonical_url || '');
     setOgImage(rec.og_image || '');
-    setIndexable(rec.meta_robots_index ?? true);
-    setFollowable(rec.meta_robots_follow ?? true);
   };
 
   const handleSave = async () => {
-    if (!supabase || !selectedId) return;
-    const { error } = await supabase
-      .from(selectedType)
-      .update({
+    if (!selectedId) return;
+    const { error } = await apiFetch(`/api/admin/${selectedType}/${selectedId}`, {
+      method: 'PUT',
+      body: JSON.stringify({
         seo_title: seoTitle.trim(),
         seo_description: seoDesc.trim(),
         slug: slug.trim(),
         canonical_url: canonicalUrl.trim() || null,
         og_image: ogImage.trim() || null,
-        meta_robots_index: indexable,
-        meta_robots_follow: followable,
-      })
-      .eq('id', selectedId);
+      }),
+    });
 
-    if (error) notify('error', error.message);
-    else {
-      await logAdminActivity('Updated SEO Metadata', selectedType, selectedId, { seoTitle });
-      notify('success', 'SEO metadata saved.');
-    }
+    if (error) notify('error', error);
+    else notify('success', 'SEO metadata saved.');
   };
 
   if (loading) return <LoadingSkeleton />;
@@ -126,20 +115,13 @@ export function SeoManager() {
         </div>
 
         <div className="lg:col-span-8 space-y-6">
-          {/* Live SERP Preview */}
           <div className="bg-white border border-[#E5EAF0] rounded-sm p-6">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#687787] mb-3">
-              Search Engine Preview
-            </p>
-            <div className="text-lg font-medium text-[#1a0dab] truncate">
-              {seoTitle || 'RelyReg | Medical Device Regulatory & Quality Consulting'}
-            </div>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#687787] mb-3">Search Engine Preview</p>
+            <div className="text-lg font-medium text-[#1a0dab] truncate">{seoTitle || 'RelyReg'}</div>
             <div className="text-xs text-[#006621] mt-0.5">
               https://relyreg.com/{selectedType === 'services' ? `services/${slug}` : slug === 'home' ? '' : slug}
             </div>
-            <p className="text-xs text-[#545454] mt-1 line-clamp-2">
-              {seoDesc || 'Configure a meta description to improve click-through rates.'}
-            </p>
+            <p className="text-xs text-[#545454] mt-1 line-clamp-2">{seoDesc || 'Configure a meta description.'}</p>
           </div>
 
           <div className="bg-white border border-[#E5EAF0] rounded-sm p-6 space-y-4">
@@ -158,32 +140,12 @@ export function SeoManager() {
               </div>
               <div>
                 <label className="block text-xs font-semibold mb-1">Canonical URL</label>
-                <input type="text" value={canonicalUrl} onChange={(e) => setCanonicalUrl(e.target.value)} placeholder="https://relyreg.com/..." className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
+                <input type="text" value={canonicalUrl} onChange={(e) => setCanonicalUrl(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
               </div>
             </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">Open Graph Image URL</label>
-              <input type="text" value={ogImage} onChange={(e) => setOgImage(e.target.value)} placeholder="/Logo.png" className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
-            </div>
-            <div className="flex items-center gap-6 pt-2 text-xs font-medium">
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={indexable} onChange={(e) => setIndexable(e.target.checked)} />
-                Index (allow search engines)
-              </label>
-              <label className="inline-flex items-center gap-2">
-                <input type="checkbox" checked={followable} onChange={(e) => setFollowable(e.target.checked)} />
-                Follow links
-              </label>
-            </div>
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={handleSave}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm"
-              >
-                <Save className="w-4 h-4" /> Save SEO Settings
-              </button>
-            </div>
+            <button type="button" onClick={handleSave} className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm">
+              <Save className="w-4 h-4" /> Save SEO Settings
+            </button>
           </div>
         </div>
       </div>
@@ -193,49 +155,27 @@ export function SeoManager() {
 
 export function WebsiteSettingsPage() {
   const [form, setForm] = useState<Record<string, string>>({});
-  const [id, setId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { notify } = useToast();
   const { refreshCms } = useCms();
 
   useEffect(() => {
-    if (!supabase) return setLoading(false);
-    supabase
-      .from('website_settings')
-      .select('*')
-      .limit(1)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) {
-          setId(data.id);
-          setForm({
-            company_name: data.company_name || '',
-            website_name: data.website_name || '',
-            logo_url: data.logo_url || '',
-            official_email: data.official_email || '',
-            phone_number: data.phone_number || '',
-            address: data.address || '',
-            business_hours: data.business_hours || '',
-            header_cta_text: data.header_cta_text || '',
-            header_cta_url: data.header_cta_url || '',
-            footer_description: data.footer_description || '',
-            social_linkedin: data.social_linkedin || '',
-            copyright_text: data.copyright_text || '',
-          });
-        }
-        setLoading(false);
-      });
+    apiFetch<{ settings: Record<string, string> }>('/api/admin/settings').then(({ data }) => {
+      if (data?.settings) setForm(data.settings);
+      setLoading(false);
+    });
   }, []);
 
   const handleSave = async () => {
-    if (!supabase || !id) return notify('error', 'Supabase is not configured.');
     setSaving(true);
-    const { error } = await supabase.from('website_settings').update(form).eq('id', id);
+    const { error } = await apiFetch('/api/admin/settings', {
+      method: 'PUT',
+      body: JSON.stringify(form),
+    });
     setSaving(false);
-    if (error) notify('error', error.message);
+    if (error) notify('error', error);
     else {
-      await logAdminActivity('Updated Website Settings', 'settings', id);
       await refreshCms();
       notify('success', 'Website settings updated across public site.');
     }
@@ -263,16 +203,9 @@ export function WebsiteSettingsPage() {
       <div className="flex items-center justify-between">
         <div>
           <AdminBreadcrumb items={[{ label: 'Website Settings' }]} />
-          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">
-            Website Settings
-          </h1>
+          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">Website Settings</h1>
         </div>
-        <button
-          type="button"
-          disabled={saving}
-          onClick={handleSave}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm"
-        >
+        <button type="button" disabled={saving} onClick={handleSave} className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm">
           <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Settings'}
         </button>
       </div>
@@ -280,9 +213,7 @@ export function WebsiteSettingsPage() {
       <div className="bg-white border border-[#E5EAF0] rounded-sm p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
         {fields.map((f) => (
           <div key={f.key} className={f.full ? 'sm:col-span-2' : ''}>
-            <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">
-              {f.label}
-            </label>
+            <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">{f.label}</label>
             <input
               type="text"
               value={form[f.key] || ''}

@@ -26,7 +26,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { supabase } from '../lib/supabase';
+import { apiFetch } from '../lib/api';
 
 interface NavGroup {
   label: string;
@@ -98,14 +98,9 @@ export function AdminLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase
-      .from('enquiries')
-      .select('id', { count: 'exact', head: true })
-      .eq('status', 'New')
-      .then(({ count }: { count: number | null }) => {
-        if (typeof count === 'number') setNewEnquiryCount(count);
-      });
+    apiFetch<{ stats: { newEnquiries: number } }>('/api/admin/dashboard').then(({ data }) => {
+      if (data?.stats) setNewEnquiryCount(data.stats.newEnquiries);
+    });
   }, [location.pathname]);
 
   const handleLogout = async () => {

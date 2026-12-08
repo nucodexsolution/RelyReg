@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Download, Eye, ArrowLeft, Send } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { logAdminActivity } from '../../lib/cms';
-import { useAuth } from '../../contexts/AuthContext';
+import { apiFetch } from '../../lib/api';
 import { useToast } from '../../contexts/ToastContext';
 import {
   AdminBreadcrumb,
@@ -13,16 +11,7 @@ import {
   StatusBadge,
 } from '../../components/admin/AdminUI';
 
-const leadStatuses = [
-  'New',
-  'Under Review',
-  'Contacted',
-  'In Discussion',
-  'Qualified',
-  'Converted',
-  'Closed / Lost',
-];
-
+const leadStatuses = ['New', 'Under Review', 'Contacted', 'In Discussion', 'Qualified', 'Converted', 'Closed / Lost'];
 const priorities = ['Low', 'Medium', 'High', 'Urgent'];
 
 export function EnquiriesList() {
@@ -34,16 +23,11 @@ export function EnquiriesList() {
   const { notify } = useToast();
 
   useEffect(() => {
-    if (!supabase) return setLoading(false);
-    supabase
-      .from('enquiries')
-      .select('*, profiles(full_name)')
-      .order('submitted_at', { ascending: false })
-      .then(({ data, error }) => {
-        if (error) notify('error', error.message);
-        setItems(data || []);
-        setLoading(false);
-      });
+    apiFetch<{ items: any[] }>('/api/admin/enquiries').then(({ data, error }) => {
+      if (error) notify('error', error);
+      setItems(data?.items || []);
+      setLoading(false);
+    });
   }, []);
 
   const filtered = items.filter((e) => {
@@ -88,9 +72,7 @@ export function EnquiriesList() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <AdminBreadcrumb items={[{ label: 'Enquiries & Leads' }]} />
-          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">
-            Enquiry &amp; Lead Management
-          </h1>
+          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">Enquiry &amp; Lead Management</h1>
         </div>
         <button
           type="button"
@@ -104,19 +86,11 @@ export function EnquiriesList() {
 
       <div className="flex flex-wrap items-center gap-3">
         <SearchBar value={search} onChange={setSearch} placeholder="Search name, company, email..." />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 text-xs bg-white border border-[#E5EAF0] rounded-sm"
-        >
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="px-3 py-2 text-xs bg-white border border-[#E5EAF0] rounded-sm">
           <option value="All">All Statuses</option>
           {leadStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>
-        <select
-          value={priorityFilter}
-          onChange={(e) => setPriorityFilter(e.target.value)}
-          className="px-3 py-2 text-xs bg-white border border-[#E5EAF0] rounded-sm"
-        >
+        <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} className="px-3 py-2 text-xs bg-white border border-[#E5EAF0] rounded-sm">
           <option value="All">All Priorities</option>
           {priorities.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
@@ -125,10 +99,7 @@ export function EnquiriesList() {
       {loading ? (
         <LoadingSkeleton />
       ) : filtered.length === 0 ? (
-        <EmptyState
-          title="No Enquiries Found"
-          description="Submitted consultation and contact form enquiries will appear here."
-        />
+        <EmptyState title="No Enquiries Found" description="Submitted consultation and contact form enquiries will appear here." />
       ) : (
         <div className="bg-white border border-[#E5EAF0] rounded-sm overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -156,10 +127,7 @@ export function EnquiriesList() {
                   <td className="px-4 py-3.5"><StatusBadge status={enq.status} /></td>
                   <td className="px-4 py-3.5"><StatusBadge status={enq.priority} /></td>
                   <td className="px-4 py-3.5 text-right">
-                    <Link
-                      to={`/admin/enquiries/${enq.id}`}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-[#E5EAF0] rounded-sm hover:border-[#176B9B]"
-                    >
+                    <Link to={`/admin/enquiries/${enq.id}`} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-[#E5EAF0] rounded-sm hover:border-[#176B9B]">
                       <Eye className="w-3.5 h-3.5" /> Manage
                     </Link>
                   </td>
@@ -175,7 +143,6 @@ export function EnquiriesList() {
 
 export function EnquiryDetail() {
   const { id } = useParams<{ id: string }>();
-  const { profile } = useAuth();
   const { notify } = useToast();
 
   const [enquiry, setEnquiry] = useState<any>(null);
@@ -186,17 +153,16 @@ export function EnquiryDetail() {
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    if (!supabase || !id) return setLoading(false);
-    const [eRes, nRes, aRes, sRes] = await Promise.all([
-      supabase.from('enquiries').select('*').eq('id', id).single(),
-      supabase.from('enquiry_notes').select('*, profiles(full_name)').eq('enquiry_id', id).order('created_at', { ascending: false }),
-      supabase.from('enquiry_activities').select('*').eq('enquiry_id', id).order('created_at', { ascending: false }),
-      supabase.from('profiles').select('id, full_name').eq('is_active', true),
-    ]);
-    setEnquiry(eRes.data);
-    setNotes(nRes.data || []);
-    setActivities(aRes.data || []);
-    setStaff(sRes.data || []);
+    if (!id) return setLoading(false);
+    const { data } = await apiFetch<{ enquiry: any; notes: any[]; activities: any[]; staff: any[] }>(
+      `/api/admin/enquiries/${id}`
+    );
+    if (data) {
+      setEnquiry(data.enquiry);
+      setNotes(data.notes || []);
+      setActivities(data.activities || []);
+      setStaff(data.staff || []);
+    }
     setLoading(false);
   };
 
@@ -205,34 +171,23 @@ export function EnquiryDetail() {
   }, [id]);
 
   const updateEnquiryField = async (patch: Record<string, unknown>, actionLabel: string) => {
-    if (!supabase || !id) return;
-    const { error } = await supabase.from('enquiries').update(patch).eq('id', id);
-    if (error) return notify('error', error.message);
-
-    await supabase.from('enquiry_activities').insert({
-      enquiry_id: id,
-      actor_id: profile?.id ?? null,
-      action: actionLabel,
-      details: patch,
+    if (!id) return;
+    const { error } = await apiFetch(`/api/admin/enquiries/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ ...patch, actionLabel }),
     });
-    await logAdminActivity(actionLabel, 'enquiry', id, patch);
+    if (error) return notify('error', error);
     notify('success', 'Enquiry updated.');
     load();
   };
 
   const addNote = async () => {
-    if (!supabase || !id || !noteText.trim()) return;
-    const { error } = await supabase.from('enquiry_notes').insert({
-      enquiry_id: id,
-      author_id: profile?.id ?? null,
-      note: noteText.trim(),
+    if (!id || !noteText.trim()) return;
+    const { error } = await apiFetch(`/api/admin/enquiries/${id}/notes`, {
+      method: 'POST',
+      body: JSON.stringify({ note: noteText.trim() }),
     });
-    if (error) return notify('error', error.message);
-    await supabase.from('enquiry_activities').insert({
-      enquiry_id: id,
-      actor_id: profile?.id ?? null,
-      action: 'Internal Note Added',
-    });
+    if (error) return notify('error', error);
     setNoteText('');
     notify('success', 'Internal note saved.');
     load();
@@ -273,83 +228,51 @@ export function EnquiryDetail() {
             </div>
           </div>
 
-          {/* Internal Notes */}
           <div className="bg-white border border-[#E5EAF0] rounded-sm p-6 space-y-4">
             <h2 className="font-heading text-sm font-bold text-[#142D45]">Internal Team Notes (Private)</h2>
             <div className="flex gap-2">
-              <input
-                type="text"
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-                placeholder="Add internal review note..."
-                className="flex-1 px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-              />
-              <button
-                type="button"
-                onClick={addNote}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#142D45] text-white text-xs font-semibold rounded-sm"
-              >
+              <input type="text" value={noteText} onChange={(e) => setNoteText(e.target.value)} placeholder="Add internal review note..." className="flex-1 px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
+              <button type="button" onClick={addNote} className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#142D45] text-white text-xs font-semibold rounded-sm">
                 <Send className="w-3.5 h-3.5" /> Add Note
               </button>
             </div>
             <div className="space-y-3">
-              {notes.map((n) => {
-                const author = Array.isArray(n.profiles) ? n.profiles[0] : n.profiles;
-                return (
-                  <div key={n.id} className="p-3 bg-[#F5F7FA] border border-[#E5EAF0] rounded-sm text-xs">
-                    <div className="font-semibold text-[#142D45]">{author?.full_name || 'Admin'}</div>
-                    <p className="text-[#1C2D3D] mt-1">{n.note}</p>
-                    <div className="text-[11px] text-[#687787] mt-1">{new Date(n.created_at).toLocaleString()}</div>
-                  </div>
-                );
-              })}
+              {notes.map((n) => (
+                <div key={n.id} className="p-3 bg-[#F5F7FA] border border-[#E5EAF0] rounded-sm text-xs">
+                  <div className="font-semibold text-[#142D45]">{n.author_name || 'Admin'}</div>
+                  <p className="text-[#1C2D3D] mt-1">{n.note}</p>
+                  <div className="text-[11px] text-[#687787] mt-1">{new Date(n.created_at).toLocaleString()}</div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Lead Pipeline Controls */}
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white border border-[#E5EAF0] rounded-sm p-6 space-y-4">
             <h2 className="font-heading text-sm font-bold text-[#142D45]">Pipeline Controls</h2>
             <div>
               <label className="block text-xs font-semibold mb-1">Lead Status</label>
-              <select
-                value={enquiry.status}
-                onChange={(e) => updateEnquiryField({ status: e.target.value }, `Status changed to ${e.target.value}`)}
-                className="w-full px-3 py-2 text-xs border border-[#E5EAF0] rounded-sm bg-white"
-              >
+              <select value={enquiry.status} onChange={(e) => updateEnquiryField({ status: e.target.value }, `Status changed to ${e.target.value}`)} className="w-full px-3 py-2 text-xs border border-[#E5EAF0] rounded-sm bg-white">
                 {leadStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">Priority</label>
-              <select
-                value={enquiry.priority}
-                onChange={(e) => updateEnquiryField({ priority: e.target.value }, `Priority changed to ${e.target.value}`)}
-                className="w-full px-3 py-2 text-xs border border-[#E5EAF0] rounded-sm bg-white"
-              >
+              <select value={enquiry.priority} onChange={(e) => updateEnquiryField({ priority: e.target.value }, `Priority changed to ${e.target.value}`)} className="w-full px-3 py-2 text-xs border border-[#E5EAF0] rounded-sm bg-white">
                 {priorities.map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">Assigned Team Member</label>
-              <select
-                value={enquiry.assigned_to || ''}
-                onChange={(e) => updateEnquiryField({ assigned_to: e.target.value || null }, 'Lead Assigned')}
-                className="w-full px-3 py-2 text-xs border border-[#E5EAF0] rounded-sm bg-white"
-              >
+              <select value={enquiry.assigned_to || ''} onChange={(e) => updateEnquiryField({ assigned_to: e.target.value || null }, 'Lead Assigned')} className="w-full px-3 py-2 text-xs border border-[#E5EAF0] rounded-sm bg-white">
                 <option value="">Unassigned</option>
                 {staff.map((s) => <option key={s.id} value={s.id}>{s.full_name}</option>)}
               </select>
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">Follow-Up Date</label>
-              <input
-                type="date"
-                value={enquiry.follow_up_date || ''}
-                onChange={(e) => updateEnquiryField({ follow_up_date: e.target.value || null }, 'Follow-up Date Updated')}
-                className="w-full px-3 py-2 text-xs border border-[#E5EAF0] rounded-sm"
-              />
+              <input type="date" value={enquiry.follow_up_date || ''} onChange={(e) => updateEnquiryField({ follow_up_date: e.target.value || null }, 'Follow-up Date Updated')} className="w-full px-3 py-2 text-xs border border-[#E5EAF0] rounded-sm" />
             </div>
           </div>
 

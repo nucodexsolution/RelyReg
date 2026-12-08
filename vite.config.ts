@@ -9,6 +9,10 @@ export default defineConfig({
   server: {
     port: 1006,
     host: true,
+    proxy: {
+      '/api': 'http://localhost:3001',
+      '/uploads': 'http://localhost:3001',
+    },
   },
   preview: {
     port: 1006,

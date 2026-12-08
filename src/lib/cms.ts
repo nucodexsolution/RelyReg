@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured, getEdgeFunctionUrl } from './supabase';
+import { apiFetch } from './api';
 import { services as fallbackServices, ServiceData } from '../data/services';
 import { industries as fallbackIndustries, IndustryData } from '../data/industries';
 import { regulatoryFrameworks as fallbackFrameworks, RegulatoryFrameworkItem } from '../data/regulations';
@@ -40,40 +40,32 @@ const defaultPublicSettings: PublicWebsiteSettings = {
   social_linkedin: siteConfig.contact.linkedin,
 };
 
+let bootstrapPromise: Promise<any> | null = null;
+
+async function getBootstrap() {
+  if (!bootstrapPromise) {
+    bootstrapPromise = apiFetch('/api/public/bootstrap').then((res) => {
+      setTimeout(() => {
+        bootstrapPromise = null;
+      }, 2000);
+      return res.data;
+    });
+  }
+  return bootstrapPromise;
+}
+
 export async function fetchPublicSettings(): Promise<PublicWebsiteSettings> {
-  if (!isSupabaseConfigured || !supabase) return defaultPublicSettings;
-  const { data } = await supabase.from('website_settings').select('*').limit(1).maybeSingle();
-  if (!data) return defaultPublicSettings;
-  return {
-    company_name: data.company_name || defaultPublicSettings.company_name,
-    website_name: data.website_name || defaultPublicSettings.website_name,
-    logo_url: data.logo_url || defaultPublicSettings.logo_url,
-    favicon_url: data.favicon_url || defaultPublicSettings.favicon_url,
-    company_description: data.company_description || defaultPublicSettings.company_description,
-    official_email: data.official_email || defaultPublicSettings.official_email,
-    phone_number: data.phone_number || defaultPublicSettings.phone_number,
-    address: data.address || defaultPublicSettings.address,
-    business_hours: data.business_hours || defaultPublicSettings.business_hours,
-    copyright_text: data.copyright_text || defaultPublicSettings.copyright_text,
-    header_cta_text: data.header_cta_text || defaultPublicSettings.header_cta_text,
-    header_cta_url: data.header_cta_url || defaultPublicSettings.header_cta_url,
-    footer_description: data.footer_description || defaultPublicSettings.footer_description,
-    social_linkedin: data.social_linkedin || defaultPublicSettings.social_linkedin,
-  };
+  const data = await getBootstrap();
+  if (!data?.settings) return defaultPublicSettings;
+  return { ...defaultPublicSettings, ...data.settings };
 }
 
 export async function fetchPublishedServices(): Promise<ServiceData[]> {
-  if (!isSupabaseConfigured || !supabase) return fallbackServices;
-  const { data, error } = await supabase
-    .from('services')
-    .select('*')
-    .eq('status', 'published')
-    .is('deleted_at', null)
-    .order('display_order', { ascending: true });
+  const data = await getBootstrap();
+  const rows = data?.services;
+  if (!Array.isArray(rows) || rows.length === 0) return fallbackServices;
 
-  if (error || !data || data.length === 0) return fallbackServices;
-
-  return data.map((row) => {
+  return rows.map((row: any) => {
     const fallback = fallbackServices.find((f) => f.slug === row.slug);
     return {
       id: row.id,
@@ -97,10 +89,10 @@ export async function fetchPublishedServices(): Promise<ServiceData[]> {
         description: row.full_description ?? row.short_description,
         pillars: [],
       },
-      components: Array.isArray(row.deliverables) && row.deliverables.length > 0 ? row.deliverables : fallback?.components ?? [],
-      standards: Array.isArray(row.related_standards) && row.related_standards.length > 0 ? row.related_standards : fallback?.standards ?? [],
-      faqs: Array.isArray(row.faqs) && row.faqs.length > 0 ? row.faqs : fallback?.faqs ?? [],
-      relatedSlugs: Array.isArray(row.related_service_slugs) && row.related_service_slugs.length > 0 ? row.related_service_slugs : fallback?.relatedSlugs ?? [],
+      components: fallback?.components ?? [],
+      standards: fallback?.standards ?? [],
+      faqs: fallback?.faqs ?? [],
+      relatedSlugs: fallback?.relatedSlugs ?? [],
       seo: {
         title: row.seo_title || `${row.name} | RelyReg`,
         description: row.seo_description || row.short_description,
@@ -110,17 +102,11 @@ export async function fetchPublishedServices(): Promise<ServiceData[]> {
 }
 
 export async function fetchPublishedIndustries(): Promise<IndustryData[]> {
-  if (!isSupabaseConfigured || !supabase) return fallbackIndustries;
-  const { data, error } = await supabase
-    .from('industries')
-    .select('*')
-    .eq('status', 'published')
-    .is('deleted_at', null)
-    .order('display_order', { ascending: true });
+  const data = await getBootstrap();
+  const rows = data?.industries;
+  if (!Array.isArray(rows) || rows.length === 0) return fallbackIndustries;
 
-  if (error || !data || data.length === 0) return fallbackIndustries;
-
-  return data.map((row) => ({
+  return rows.map((row: any) => ({
     id: row.slug,
     title: row.name,
     shortTitle: row.name,
@@ -135,17 +121,11 @@ export async function fetchPublishedIndustries(): Promise<IndustryData[]> {
 }
 
 export async function fetchPublishedFrameworks(): Promise<RegulatoryFrameworkItem[]> {
-  if (!isSupabaseConfigured || !supabase) return fallbackFrameworks;
-  const { data, error } = await supabase
-    .from('regulatory_frameworks')
-    .select('*')
-    .eq('status', 'published')
-    .is('deleted_at', null)
-    .order('display_order', { ascending: true });
+  const data = await getBootstrap();
+  const rows = data?.frameworks;
+  if (!Array.isArray(rows) || rows.length === 0) return fallbackFrameworks;
 
-  if (error || !data || data.length === 0) return fallbackFrameworks;
-
-  return data.map((row) => ({
+  return rows.map((row: any) => ({
     id: row.id,
     region: row.region,
     code: row.code,
@@ -156,41 +136,28 @@ export async function fetchPublishedFrameworks(): Promise<RegulatoryFrameworkIte
 }
 
 export async function fetchPublishedArticles(): Promise<Article[]> {
-  if (!isSupabaseConfigured || !supabase) return fallbackArticles;
-  const { data, error } = await supabase
-    .from('articles')
-    .select('*, article_categories(name)')
-    .eq('status', 'published')
-    .is('deleted_at', null)
-    .order('published_at', { ascending: false });
+  const data = await getBootstrap();
+  const rows = data?.articles;
+  if (!Array.isArray(rows) || rows.length === 0) return fallbackArticles;
 
-  if (error || !data || data.length === 0) return fallbackArticles;
-
-  return data.map((row) => {
-    const cat = Array.isArray(row.article_categories) ? row.article_categories[0] : row.article_categories;
-    return {
-      id: row.id,
-      slug: row.slug,
-      title: row.title,
-      category: (cat?.name as ArticleCategory) || 'Regulatory Affairs',
-      excerpt: row.excerpt || '',
-      readingTime: row.reading_time || '5 min read',
-      publishedDate: row.published_at ? new Date(row.published_at).toLocaleDateString() : 'Published',
-      author: {
-        name: row.author_name || 'RelyReg Editorial Team',
-        role: row.author_role || 'Regulatory Consulting',
-      },
-      isDraft: false,
-      featured: false,
-      keyTakeaways: Array.isArray(row.key_takeaways) ? row.key_takeaways : [],
-      sections: row.content_html
-        ? [{ heading: '', paragraphs: [row.content_html] }]
-        : [],
-      relatedSlugs: [],
-      contentHtml: row.content_html || undefined,
-      featuredImage: row.featured_image || undefined,
-    } as Article & { contentHtml?: string; featuredImage?: string };
-  });
+  return rows.map((row: any) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    category: (row.category_name as ArticleCategory) || 'Regulatory Affairs',
+    excerpt: row.excerpt || '',
+    readingTime: row.reading_time || '5 min read',
+    publishedDate: row.published_at ? new Date(row.published_at).toLocaleDateString() : 'Published',
+    author: {
+      name: row.author_name || 'RelyReg Editorial Team',
+      role: row.author_role || 'Regulatory Consulting',
+    },
+    isDraft: false,
+    featured: false,
+    keyTakeaways: Array.isArray(row.key_takeaways) ? row.key_takeaways : [],
+    sections: row.content_html ? [{ heading: '', paragraphs: [row.content_html] }] : [],
+    relatedSlugs: [],
+  }));
 }
 
 export interface PublicEnquiryPayload {
@@ -204,66 +171,21 @@ export interface PublicEnquiryPayload {
   productType: string;
   message: string;
   source?: string;
-  website?: string; // honeypot
+  website?: string;
 }
 
 export async function submitPublicEnquiry(
   payload: PublicEnquiryPayload
 ): Promise<{ ok: boolean; referenceCode?: string; error?: string }> {
-  const customEndpoint = import.meta.env.VITE_CONSULTATION_API_URL as string | undefined;
-  const edgeUrl = getEdgeFunctionUrl('submit-enquiry');
-  const endpoint = customEndpoint || edgeUrl;
-
-  if (!endpoint) {
-    return {
-      ok: false,
-      error:
-        'Backend enquiry endpoint is not configured yet (VITE_SUPABASE_URL or VITE_CONSULTATION_API_URL). Please send your enquiry directly via email below.',
-    };
-  }
-
-  try {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-    if (!customEndpoint && anonKey) {
-      headers['apikey'] = anonKey;
-      headers['Authorization'] = `Bearer ${anonKey}`;
-    }
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      return { ok: false, error: data.error || `Submission failed (${res.status}).` };
-    }
-    return { ok: true, referenceCode: data.referenceCode };
-  } catch {
-    return {
-      ok: false,
-      error: 'Unable to reach the enquiry server right now. Please use the direct email option below.',
-    };
-  }
-}
-
-export async function logAdminActivity(
-  action: string,
-  entityType: string,
-  entityId?: string,
-  metadata: Record<string, unknown> = {}
-) {
-  if (!supabase) return;
-  const { data: userData } = await supabase.auth.getUser();
-  if (!userData.user) return;
-  await supabase.from('activity_logs').insert({
-    actor_id: userData.user.id,
-    actor_email: userData.user.email,
-    action,
-    entity_type: entityType,
-    entity_id: entityId ?? null,
-    metadata,
+  const { data, error } = await apiFetch<{ ok: boolean; referenceCode?: string }>('/api/enquiries', {
+    method: 'POST',
+    body: JSON.stringify(payload),
   });
+  if (error || !data?.ok) {
+    return {
+      ok: false,
+      error: error || 'Unable to submit enquiry right now. Please email us directly.',
+    };
+  }
+  return { ok: true, referenceCode: data.referenceCode };
 }

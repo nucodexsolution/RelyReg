@@ -1,7 +1,6 @@
 import { useEffect, useState, ChangeEvent } from 'react';
 import { Upload, Copy, Trash2, FileText } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { logAdminActivity } from '../../lib/cms';
+import { apiFetch } from '../../lib/api';
 import { useToast } from '../../contexts/ToastContext';
 import {
   AdminBreadcrumb,
@@ -24,14 +23,10 @@ export function MediaLibrary() {
   const { notify } = useToast();
 
   const load = async () => {
-    if (!supabase) return setLoading(false);
     setLoading(true);
-    const { data, error } = await supabase
-      .from('media_assets')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) notify('error', error.message);
-    setAssets(data || []);
+    const { data, error } = await apiFetch<{ items: any[] }>('/api/admin/media');
+    if (error) notify('error', error);
+    setAssets(data?.items || []);
     setLoading(false);
   };
 
@@ -41,7 +36,7 @@ export function MediaLibrary() {
 
   const handleUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !supabase) return;
+    if (!file) return;
 
     if (file.size > 10 * 1024 * 1024) {
       notify('error', 'File exceeds 10 MB limit.');
@@ -49,45 +44,26 @@ export function MediaLibrary() {
     }
 
     setUploading(true);
-    const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const storagePath = `${folder}/${safeName}`;
+    const formData = new FormData();
+    formData.append('folder', folder);
+    formData.append('file', file);
 
-    const { error: uploadErr } = await supabase.storage
-      .from('relyreg-media')
-      .upload(storagePath, file, { upsert: false });
-
-    if (uploadErr) {
-      notify('error', uploadErr.message);
-      setUploading(false);
-      return;
-    }
-
-    const { data: pub } = supabase.storage.from('relyreg-media').getPublicUrl(storagePath);
-
-    const { error: dbErr } = await supabase.from('media_assets').insert({
-      file_name: file.name,
-      storage_path: storagePath,
-      public_url: pub.publicUrl,
-      folder,
-      mime_type: file.type || 'application/octet-stream',
-      size_bytes: file.size,
-      alt_text: file.name.replace(/\.[^.]+$/, ''),
+    const { error } = await apiFetch('/api/admin/media', {
+      method: 'POST',
+      body: formData,
     });
 
     setUploading(false);
-    if (dbErr) notify('error', dbErr.message);
+    if (error) notify('error', error);
     else {
-      await logAdminActivity('Uploaded Media', 'media', storagePath, { fileName: file.name });
-      notify('success', 'File uploaded to Media Library.');
+      notify('success', 'File uploaded to Hostinger Media Library.');
       load();
     }
   };
 
   const handleDelete = async () => {
-    if (!supabase || !deleteTarget) return;
-    await supabase.storage.from('relyreg-media').remove([deleteTarget.storage_path]);
-    await supabase.from('media_assets').delete().eq('id', deleteTarget.id);
-    await logAdminActivity('Deleted Media', 'media', deleteTarget.id, { fileName: deleteTarget.file_name });
+    if (!deleteTarget) return;
+    await apiFetch(`/api/admin/media/${deleteTarget.id}`, { method: 'DELETE' });
     notify('success', 'Media asset removed.');
     setDeleteTarget(null);
     load();
@@ -116,48 +92,30 @@ export function MediaLibrary() {
         </div>
 
         <div className="flex items-center gap-2">
-          <select
-            value={folder}
-            onChange={(e) => setFolder(e.target.value as (typeof folders)[number])}
-            className="px-3 py-2 text-xs bg-white border border-[#E5EAF0] rounded-sm"
-          >
-            {folders.map((f) => (
-              <option key={f} value={f}>/{f}/</option>
-            ))}
+          <select value={folder} onChange={(e) => setFolder(e.target.value as (typeof folders)[number])} className="px-3 py-2 text-xs bg-white border border-[#E5EAF0] rounded-sm">
+            {folders.map((f) => <option key={f} value={f}>/{f}/</option>)}
           </select>
 
           <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm cursor-pointer">
             <Upload className="w-4 h-4" />
             {uploading ? 'Uploading...' : 'Upload File'}
-            <input
-              type="file"
-              accept="image/*,.pdf,.doc,.docx"
-              onChange={handleUpload}
-              disabled={uploading}
-              className="hidden"
-            />
+            <input type="file" accept="image/*,.pdf,.doc,.docx" onChange={handleUpload} disabled={uploading} className="hidden" />
           </label>
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <SearchBar value={search} onChange={setSearch} placeholder="Search files or alt text..." />
-        <select
-          value={filterFolder}
-          onChange={(e) => setFilterFolder(e.target.value)}
-          className="px-3 py-2 text-xs bg-white border border-[#E5EAF0] rounded-sm"
-        >
+        <select value={filterFolder} onChange={(e) => setFilterFolder(e.target.value)} className="px-3 py-2 text-xs bg-white border border-[#E5EAF0] rounded-sm">
           <option value="all">All Folders</option>
-          {folders.map((f) => (
-            <option key={f} value={f}>/{f}/</option>
-          ))}
+          {folders.map((f) => <option key={f} value={f}>/{f}/</option>)}
         </select>
       </div>
 
       {loading ? (
         <LoadingSkeleton />
       ) : filtered.length === 0 ? (
-        <EmptyState title="No Media Assets" description="Upload images or PDF documents to Supabase Storage." />
+        <EmptyState title="No Media Assets" description="Upload images or PDF documents to your Hostinger media folder." />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {filtered.map((asset) => {
@@ -177,18 +135,10 @@ export function MediaLibrary() {
                     <div className="text-[11px] text-[#687787] mt-0.5">/{asset.folder}/</div>
                   </div>
                   <div className="flex items-center justify-between pt-3 mt-3 border-t border-[#E5EAF0]">
-                    <button
-                      type="button"
-                      onClick={() => copyUrl(asset.public_url)}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#176B9B] hover:underline"
-                    >
+                    <button type="button" onClick={() => copyUrl(asset.public_url)} className="inline-flex items-center gap-1 text-xs font-medium text-[#176B9B] hover:underline">
                       <Copy className="w-3.5 h-3.5" /> Copy URL
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(asset)}
-                      className="text-red-600 hover:text-red-800"
-                    >
+                    <button type="button" onClick={() => setDeleteTarget(asset)} className="text-red-600 hover:text-red-800">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -202,7 +152,7 @@ export function MediaLibrary() {
       <ConfirmationDialog
         open={Boolean(deleteTarget)}
         title="Delete Media File"
-        message={`Remove "${deleteTarget?.file_name}"? Make sure it is no longer referenced by published content.`}
+        message={`Remove "${deleteTarget?.file_name}"?`}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />

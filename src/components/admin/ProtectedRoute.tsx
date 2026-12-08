@@ -11,7 +11,7 @@ export function ProtectedRoute({
   children: ReactNode;
   permission?: string;
 }) {
-  const { user, profile, loading, hasPermission } = useAuth();
+  const { profile, loading, hasPermission } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -24,7 +24,7 @@ export function ProtectedRoute({
     );
   }
 
-  if (!user || !profile || !profile.is_active) {
+  if (!profile || !profile.is_active) {
     return <Navigate to="/admin/login" state={{ from: location.pathname }} replace />;
   }
 

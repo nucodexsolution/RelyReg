@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Plus, Trash2, Edit } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { logAdminActivity } from '../../lib/cms';
+import { apiFetch } from '../../lib/api';
 import { useToast } from '../../contexts/ToastContext';
 import { useCms } from '../../contexts/CmsContext';
 import {
@@ -30,14 +29,9 @@ export function IndustriesManager() {
   const { refreshCms } = useCms();
 
   const load = async () => {
-    if (!supabase) return setLoading(false);
     setLoading(true);
-    const { data } = await supabase
-      .from('industries')
-      .select('*')
-      .is('deleted_at', null)
-      .order('display_order', { ascending: true });
-    setItems(data || []);
+    const { data } = await apiFetch<{ items: any[] }>('/api/admin/industries');
+    setItems(data?.items || []);
     setLoading(false);
   };
 
@@ -65,7 +59,7 @@ export function IndustriesManager() {
   };
 
   const handleSave = async () => {
-    if (!supabase || !name.trim() || !slug.trim()) return;
+    if (!name.trim() || !slug.trim()) return;
     const payload = {
       name: name.trim(),
       slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-'),
@@ -73,13 +67,12 @@ export function IndustriesManager() {
       image_url: imageUrl.trim(),
       status,
     };
-    const res = editing
-      ? await supabase.from('industries').update(payload).eq('id', editing.id)
-      : await supabase.from('industries').insert(payload);
+    const { error } = editing
+      ? await apiFetch(`/api/admin/industries/${editing.id}`, { method: 'PUT', body: JSON.stringify(payload) })
+      : await apiFetch('/api/admin/industries', { method: 'POST', body: JSON.stringify(payload) });
 
-    if (res.error) notify('error', res.error.message);
+    if (error) notify('error', error);
     else {
-      await logAdminActivity(editing ? 'Updated Industry' : 'Created Industry', 'industry', editing?.id, { name });
       notify('success', 'Industry saved.');
       setModalOpen(false);
       await refreshCms();
@@ -88,8 +81,8 @@ export function IndustriesManager() {
   };
 
   const handleDelete = async () => {
-    if (!supabase || !deleteTarget) return;
-    await supabase.from('industries').update({ deleted_at: new Date().toISOString() }).eq('id', deleteTarget.id);
+    if (!deleteTarget) return;
+    await apiFetch(`/api/admin/industries/${deleteTarget.id}`, { method: 'DELETE' });
     notify('success', 'Industry removed.');
     setDeleteTarget(null);
     await refreshCms();
@@ -103,11 +96,7 @@ export function IndustriesManager() {
           <AdminBreadcrumb items={[{ label: 'Industries' }]} />
           <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">Industries Management</h1>
         </div>
-        <button
-          type="button"
-          onClick={() => openModal()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm"
-        >
+        <button type="button" onClick={() => openModal()} className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm">
           <Plus className="w-4 h-4" /> Add Industry
         </button>
       </div>
@@ -128,12 +117,8 @@ export function IndustriesManager() {
                 <p className="text-xs text-[#687787] mt-1.5 line-clamp-2">{item.description}</p>
               </div>
               <div className="flex items-start gap-1.5 shrink-0">
-                <button type="button" onClick={() => openModal(item)} className="p-1.5 border border-[#E5EAF0] rounded-sm">
-                  <Edit className="w-3.5 h-3.5" />
-                </button>
-                <button type="button" onClick={() => setDeleteTarget(item)} className="p-1.5 border border-[#E5EAF0] rounded-sm text-red-600">
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                <button type="button" onClick={() => openModal(item)} className="p-1.5 border border-[#E5EAF0] rounded-sm"><Edit className="w-3.5 h-3.5" /></button>
+                <button type="button" onClick={() => setDeleteTarget(item)} className="p-1.5 border border-[#E5EAF0] rounded-sm text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             </div>
           ))}
@@ -203,14 +188,9 @@ export function RegulatoryFrameworksManager() {
   const { refreshCms } = useCms();
 
   const load = async () => {
-    if (!supabase) return setLoading(false);
     setLoading(true);
-    const { data } = await supabase
-      .from('regulatory_frameworks')
-      .select('*')
-      .is('deleted_at', null)
-      .order('display_order', { ascending: true });
-    setItems(data || []);
+    const { data } = await apiFetch<{ items: any[] }>('/api/admin/frameworks');
+    setItems(data?.items || []);
     setLoading(false);
   };
 
@@ -238,15 +218,14 @@ export function RegulatoryFrameworksManager() {
   };
 
   const handleSave = async () => {
-    if (!supabase || !code.trim() || !name.trim()) return;
+    if (!code.trim() || !name.trim()) return;
     const payload = { code: code.trim(), name: name.trim(), region, description: description.trim(), status };
-    const res = editing
-      ? await supabase.from('regulatory_frameworks').update(payload).eq('id', editing.id)
-      : await supabase.from('regulatory_frameworks').insert(payload);
+    const { error } = editing
+      ? await apiFetch(`/api/admin/frameworks/${editing.id}`, { method: 'PUT', body: JSON.stringify(payload) })
+      : await apiFetch('/api/admin/frameworks', { method: 'POST', body: JSON.stringify(payload) });
 
-    if (res.error) notify('error', res.error.message);
+    if (error) notify('error', error);
     else {
-      await logAdminActivity(editing ? 'Updated Framework' : 'Created Framework', 'framework', editing?.id, { code, status });
       notify('success', 'Regulatory framework saved.');
       setModalOpen(false);
       await refreshCms();
@@ -259,15 +238,9 @@ export function RegulatoryFrameworksManager() {
       <div className="flex items-center justify-between">
         <div>
           <AdminBreadcrumb items={[{ label: 'Regulatory Frameworks' }]} />
-          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">
-            Regulatory Frameworks
-          </h1>
+          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">Regulatory Frameworks</h1>
         </div>
-        <button
-          type="button"
-          onClick={() => openModal()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm"
-        >
+        <button type="button" onClick={() => openModal()} className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm">
           <Plus className="w-4 h-4" /> Add Framework
         </button>
       </div>
@@ -294,11 +267,7 @@ export function RegulatoryFrameworksManager() {
                   <td className="px-5 py-3.5 text-xs text-[#687787]">{fw.region}</td>
                   <td className="px-5 py-3.5"><StatusBadge status={fw.status} /></td>
                   <td className="px-5 py-3.5 text-right">
-                    <button
-                      type="button"
-                      onClick={() => openModal(fw)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm hover:border-[#176B9B]"
-                    >
+                    <button type="button" onClick={() => openModal(fw)} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm hover:border-[#176B9B]">
                       <Edit className="w-3.5 h-3.5" /> Edit
                     </button>
                   </td>
@@ -314,7 +283,7 @@ export function RegulatoryFrameworksManager() {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold mb-1">Code *</label>
-              <input type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder="CDSCO" className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
+              <input type="text" value={code} onChange={(e) => setCode(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">Region</label>
@@ -359,25 +328,25 @@ export function SimpleTaxonomyManager({
   table: 'article_categories' | 'article_tags';
   title: string;
 }) {
+  const endpoint = table === 'article_categories' ? '/api/admin/categories' : '/api/admin/tags';
   const [items, setItems] = useState<any[]>([]);
   const [name, setName] = useState('');
   const { notify } = useToast();
 
   const load = async () => {
-    if (!supabase) return;
-    const { data } = await supabase.from(table).select('*').order('name');
-    setItems(data || []);
+    const { data } = await apiFetch<{ items: any[] }>(endpoint);
+    setItems(data?.items || []);
   };
 
   useEffect(() => {
     load();
-  }, [table]);
+  }, [endpoint]);
 
   const handleAdd = async () => {
-    if (!supabase || !name.trim()) return;
+    if (!name.trim()) return;
     const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    const { error } = await supabase.from(table).insert({ name: name.trim(), slug });
-    if (error) notify('error', error.message);
+    const { error } = await apiFetch(endpoint, { method: 'POST', body: JSON.stringify({ name: name.trim(), slug }) });
+    if (error) notify('error', error);
     else {
       setName('');
       notify('success', 'Added.');
@@ -386,8 +355,7 @@ export function SimpleTaxonomyManager({
   };
 
   const handleDelete = async (id: string) => {
-    if (!supabase) return;
-    await supabase.from(table).delete().eq('id', id);
+    await apiFetch(`${endpoint}/${id}`, { method: 'DELETE' });
     load();
   };
 
@@ -397,7 +365,6 @@ export function SimpleTaxonomyManager({
         <AdminBreadcrumb items={[{ label: title }]} />
         <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">{title}</h1>
       </div>
-
       <div className="bg-white border border-[#E5EAF0] rounded-sm p-5 flex gap-3 max-w-lg">
         <input
           type="text"
@@ -406,22 +373,13 @@ export function SimpleTaxonomyManager({
           placeholder={`New ${title.slice(0, -1)} name...`}
           className="flex-1 px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
         />
-        <button
-          type="button"
-          onClick={handleAdd}
-          className="px-4 py-2 bg-[#142D45] text-white text-xs font-semibold rounded-sm"
-        >
-          Add
-        </button>
+        <button type="button" onClick={handleAdd} className="px-4 py-2 bg-[#142D45] text-white text-xs font-semibold rounded-sm">Add</button>
       </div>
-
       <div className="bg-white border border-[#E5EAF0] rounded-sm divide-y divide-[#E5EAF0] max-w-lg">
         {items.map((item) => (
           <div key={item.id} className="px-5 py-3 flex items-center justify-between text-sm">
             <span className="font-medium text-[#142D45]">{item.name}</span>
-            <button type="button" onClick={() => handleDelete(item.id)} className="text-red-600 hover:text-red-800">
-              <Trash2 className="w-4 h-4" />
-            </button>
+            <button type="button" onClick={() => handleDelete(item.id)} className="text-red-600 hover:text-red-800"><Trash2 className="w-4 h-4" /></button>
           </div>
         ))}
       </div>

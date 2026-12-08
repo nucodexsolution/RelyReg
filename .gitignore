@@ -10,6 +10,10 @@ dist-ssr/
 .env.local
 .env.*.local
 
+# Runtime server data & uploads
+server/data/
+server/uploads/
+
 # Editor & OS files
 .DS_Store
 Thumbs.db

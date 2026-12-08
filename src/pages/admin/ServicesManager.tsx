@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Plus, Edit, Trash2, Save, Eye } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
-import { logAdminActivity } from '../../lib/cms';
+import { apiFetch } from '../../lib/api';
 import { useToast } from '../../contexts/ToastContext';
 import { useCms } from '../../contexts/CmsContext';
 import {
@@ -23,18 +22,10 @@ export function ServicesList() {
   const { refreshCms } = useCms();
 
   const load = async () => {
-    if (!supabase) {
-      setLoading(false);
-      return;
-    }
     setLoading(true);
-    const { data, error } = await supabase
-      .from('services')
-      .select('*, service_categories(name)')
-      .is('deleted_at', null)
-      .order('display_order', { ascending: true });
-    if (error) notify('error', error.message);
-    setItems(data || []);
+    const { data, error } = await apiFetch<{ items: any[] }>('/api/admin/services');
+    if (error) notify('error', error);
+    setItems((data?.items || []).sort((a, b) => (a.display_order || 0) - (b.display_order || 0)));
     setLoading(false);
   };
 
@@ -43,12 +34,13 @@ export function ServicesList() {
   }, []);
 
   const toggleStatus = async (srv: any) => {
-    if (!supabase) return;
     const next = srv.status === 'published' ? 'draft' : 'published';
-    const { error } = await supabase.from('services').update({ status: next }).eq('id', srv.id);
-    if (error) notify('error', error.message);
+    const { error } = await apiFetch(`/api/admin/services/${srv.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ status: next }),
+    });
+    if (error) notify('error', error);
     else {
-      await logAdminActivity(`Service ${next}`, 'service', srv.id, { name: srv.name });
       notify('success', `Service "${srv.name}" is now ${next}.`);
       await refreshCms();
       load();
@@ -56,14 +48,10 @@ export function ServicesList() {
   };
 
   const handleDelete = async () => {
-    if (!supabase || !deleteTarget) return;
-    const { error } = await supabase
-      .from('services')
-      .update({ deleted_at: new Date().toISOString() })
-      .eq('id', deleteTarget.id);
-    if (error) notify('error', error.message);
+    if (!deleteTarget) return;
+    const { error } = await apiFetch(`/api/admin/services/${deleteTarget.id}`, { method: 'DELETE' });
+    if (error) notify('error', error);
     else {
-      await logAdminActivity('Deleted Service', 'service', deleteTarget.id, { name: deleteTarget.name });
       notify('success', `Service "${deleteTarget.name}" deleted.`);
       await refreshCms();
       load();
@@ -72,9 +60,7 @@ export function ServicesList() {
   };
 
   const filtered = items.filter(
-    (s) =>
-      s.name.toLowerCase().includes(search.toLowerCase()) ||
-      s.slug.toLowerCase().includes(search.toLowerCase())
+    (s) => s.name.toLowerCase().includes(search.toLowerCase()) || s.slug.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -82,14 +68,9 @@ export function ServicesList() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <AdminBreadcrumb items={[{ label: 'Services' }]} />
-          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">
-            Services Management
-          </h1>
+          <h1 className="font-heading text-2xl font-extrabold text-[#142D45] mt-1">Services Management</h1>
         </div>
-        <Link
-          to="/admin/services/create"
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm"
-        >
+        <Link to="/admin/services/create" className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#142D45] hover:bg-[#176B9B] text-white text-xs font-semibold rounded-sm">
           <Plus className="w-4 h-4" /> Add Service
         </Link>
       </div>
@@ -119,31 +100,12 @@ export function ServicesList() {
                   <td className="px-5 py-3.5 font-semibold text-[#142D45]">{srv.name}</td>
                   <td className="px-5 py-3.5 text-xs text-[#687787]">/services/{srv.slug}</td>
                   <td className="px-5 py-3.5">
-                    <button type="button" onClick={() => toggleStatus(srv)}>
-                      <StatusBadge status={srv.status} />
-                    </button>
+                    <button type="button" onClick={() => toggleStatus(srv)}><StatusBadge status={srv.status} /></button>
                   </td>
                   <td className="px-5 py-3.5 text-right space-x-2">
-                    <Link
-                      to={`/services/${srv.slug}`}
-                      target="_blank"
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm hover:border-[#176B9B]"
-                    >
-                      <Eye className="w-3.5 h-3.5" />
-                    </Link>
-                    <Link
-                      to={`/admin/services/${srv.id}/edit`}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-[#E5EAF0] rounded-sm hover:border-[#176B9B]"
-                    >
-                      <Edit className="w-3.5 h-3.5" /> Edit
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteTarget(srv)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm text-red-600 hover:border-red-300"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    <Link to={`/services/${srv.slug}`} target="_blank" className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm"><Eye className="w-3.5 h-3.5" /></Link>
+                    <Link to={`/admin/services/${srv.id}/edit`} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium border border-[#E5EAF0] rounded-sm hover:border-[#176B9B]"><Edit className="w-3.5 h-3.5" /> Edit</Link>
+                    <button type="button" onClick={() => setDeleteTarget(srv)} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs border border-[#E5EAF0] rounded-sm text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
                   </td>
                 </tr>
               ))}
@@ -184,37 +146,28 @@ export function ServiceEditor() {
   const [seoDescription, setSeoDescription] = useState('');
 
   useEffect(() => {
-    if (isNew || !supabase) return;
-    supabase
-      .from('services')
-      .select('*')
-      .eq('id', id)
-      .single()
-      .then(({ data }) => {
-        if (data) {
-          setName(data.name);
-          setSlug(data.slug);
-          setTagline(data.tagline || '');
-          setShortDescription(data.short_description || '');
-          setFullDescription(data.full_description || '');
-          setIconName(data.icon_name || 'FileCheck2');
-          setDisplayOrder(data.display_order || 1);
-          setHighlightsText(Array.isArray(data.highlights) ? data.highlights.join('\n') : '');
-          setSeoTitle(data.seo_title || '');
-          setSeoDescription(data.seo_description || '');
-        }
-        setLoading(false);
-      });
+    if (isNew) return;
+    apiFetch<{ item: any }>(`/api/admin/services/${id}`).then(({ data }) => {
+      if (data?.item) {
+        const d = data.item;
+        setName(d.name);
+        setSlug(d.slug);
+        setTagline(d.tagline || '');
+        setShortDescription(d.short_description || '');
+        setFullDescription(d.full_description || '');
+        setIconName(d.icon_name || 'FileCheck2');
+        setDisplayOrder(d.display_order || 1);
+        setHighlightsText(Array.isArray(d.highlights) ? d.highlights.join('\n') : '');
+        setSeoTitle(d.seo_title || '');
+        setSeoDescription(d.seo_description || '');
+      }
+      setLoading(false);
+    });
   }, [id, isNew]);
 
   const handleSave = async (status: 'draft' | 'published') => {
-    if (!supabase) {
-      notify('error', 'Supabase is not configured.');
-      return;
-    }
     if (!name.trim() || !slug.trim() || !shortDescription.trim()) {
-      notify('error', 'Name, slug, and short description are required.');
-      return;
+      return notify('error', 'Name, slug, and short description are required.');
     }
 
     setSaving(true);
@@ -226,27 +179,19 @@ export function ServiceEditor() {
       full_description: fullDescription.trim() || null,
       icon_name: iconName,
       display_order: Number(displayOrder) || 1,
-      highlights: highlightsText
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean),
+      highlights: highlightsText.split('\n').map((s) => s.trim()).filter(Boolean),
       seo_title: seoTitle.trim() || null,
       seo_description: seoDescription.trim() || null,
       status,
     };
 
-    const res = isNew
-      ? await supabase.from('services').insert(payload).select('id').single()
-      : await supabase.from('services').update(payload).eq('id', id);
+    const { error } = isNew
+      ? await apiFetch('/api/admin/services', { method: 'POST', body: JSON.stringify(payload) })
+      : await apiFetch(`/api/admin/services/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
 
     setSaving(false);
-    if (res.error) {
-      notify('error', res.error.message);
-      return;
-    }
+    if (error) return notify('error', error);
 
-    const recordId = isNew ? (res.data as { id: string }).id : id;
-    await logAdminActivity(isNew ? 'Created Service' : 'Updated Service', 'service', recordId, { name, status });
     await refreshCms();
     notify('success', `Service ${status === 'published' ? 'published' : 'saved as draft'}.`);
     navigate('/admin/services');
@@ -264,20 +209,10 @@ export function ServiceEditor() {
           </h1>
         </div>
         <div className="flex gap-2">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => handleSave('draft')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white border border-[#E5EAF0] rounded-sm"
-          >
+          <button type="button" disabled={saving} onClick={() => handleSave('draft')} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-white border border-[#E5EAF0] rounded-sm">
             <Save className="w-3.5 h-3.5" /> Save Draft
           </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => handleSave('published')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#142D45] hover:bg-[#176B9B] text-white rounded-sm"
-          >
+          <button type="button" disabled={saving} onClick={() => handleSave('published')} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#142D45] hover:bg-[#176B9B] text-white rounded-sm">
             Publish Service
           </button>
         </div>
@@ -287,30 +222,16 @@ export function ServiceEditor() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">Service Name *</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-            />
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">URL Slug *</label>
-            <input
-              type="text"
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-            />
+            <input type="text" value={slug} onChange={(e) => setSlug(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">Icon</label>
-              <select
-                value={iconName}
-                onChange={(e) => setIconName(e.target.value)}
-                className="w-full px-2.5 py-2 text-sm border border-[#E5EAF0] rounded-sm bg-white"
-              >
+              <select value={iconName} onChange={(e) => setIconName(e.target.value)} className="w-full px-2.5 py-2 text-sm border border-[#E5EAF0] rounded-sm bg-white">
                 <option value="FileCheck2">FileCheck2</option>
                 <option value="ShieldCheck">ShieldCheck</option>
                 <option value="FlaskConical">FlaskConical</option>
@@ -320,76 +241,35 @@ export function ServiceEditor() {
             </div>
             <div>
               <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">Order</label>
-              <input
-                type="number"
-                value={displayOrder}
-                onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-              />
+              <input type="number" value={displayOrder} onChange={(e) => setDisplayOrder(Number(e.target.value))} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
             </div>
           </div>
         </div>
 
         <div>
           <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">Tagline</label>
-          <input
-            type="text"
-            value={tagline}
-            onChange={(e) => setTagline(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-          />
+          <input type="text" value={tagline} onChange={(e) => setTagline(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
         </div>
-
         <div>
           <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">Short Description *</label>
-          <textarea
-            rows={2}
-            value={shortDescription}
-            onChange={(e) => setShortDescription(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-          />
+          <textarea rows={2} value={shortDescription} onChange={(e) => setShortDescription(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
         </div>
-
         <div>
           <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">Full Description</label>
-          <textarea
-            rows={4}
-            value={fullDescription}
-            onChange={(e) => setFullDescription(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-          />
+          <textarea rows={4} value={fullDescription} onChange={(e) => setFullDescription(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
         </div>
-
         <div>
-          <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">
-            Key Highlights (one per line)
-          </label>
-          <textarea
-            rows={4}
-            value={highlightsText}
-            onChange={(e) => setHighlightsText(e.target.value)}
-            className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-          />
+          <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">Key Highlights (one per line)</label>
+          <textarea rows={4} value={highlightsText} onChange={(e) => setHighlightsText(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
         </div>
-
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E5EAF0]">
           <div>
             <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">SEO Title</label>
-            <input
-              type="text"
-              value={seoTitle}
-              onChange={(e) => setSeoTitle(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-            />
+            <input type="text" value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
           </div>
           <div>
             <label className="block text-xs font-semibold uppercase text-[#142D45] mb-1">SEO Meta Description</label>
-            <input
-              type="text"
-              value={seoDescription}
-              onChange={(e) => setSeoDescription(e.target.value)}
-              className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm"
-            />
+            <input type="text" value={seoDescription} onChange={(e) => setSeoDescription(e.target.value)} className="w-full px-3 py-2 text-sm border border-[#E5EAF0] rounded-sm" />
           </div>
         </div>
       </div>
