@@ -13,11 +13,11 @@ export function Footer() {
           {/* Company Column */}
           <div className="lg:col-span-4 space-y-5">
             <Link to="/" className="inline-flex items-center gap-3.5">
-              <div className="bg-white/95 px-3 py-2 rounded-sm shadow-sm">
+              <div className="bg-white/95 px-3 py-1.5 rounded-sm shadow-sm">
                 <img
                   src={settings.logo_url || '/Logo.png'}
                   alt={`${settings.company_name} Logo`}
-                  className="h-[42px] w-auto object-contain"
+                  className="h-[54px] w-auto object-contain"
                 />
               </div>
               <span className="font-heading font-extrabold text-xl text-white tracking-tight">
