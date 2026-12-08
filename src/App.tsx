@@ -80,6 +80,10 @@ export function App() {
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
               <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
+              <Route path="/admin-panel" element={<Navigate to="/admin/login" replace />} />
+              <Route path="/adminpanel" element={<Navigate to="/admin/login" replace />} />
+              <Route path="/admin-pannel" element={<Navigate to="/admin/login" replace />} />
+              <Route path="/admin pannel" element={<Navigate to="/admin/login" replace />} />
 
               {/* Protected Admin CMS Routes */}
               <Route
