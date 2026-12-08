@@ -64,8 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    if (error || !data) {
-      return { error: error || 'Login failed.' };
+    if (error || !data?.token || !data?.profile) {
+      return { error: error || 'Invalid server response during login.' };
     }
     setAuthToken(data.token);
     setProfile(data.profile);

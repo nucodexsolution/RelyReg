@@ -27,7 +27,17 @@ export async function apiFetch<T = any>(
 
   try {
     const res = await fetch(url, { ...options, headers });
-    const json = await res.json().catch(() => ({}));
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return {
+        data: null,
+        error:
+          'Backend API (/api/*) is not running on this server. On Hostinger, ensure Node.js App is enabled with Start Command: npm start.',
+        status: res.status,
+      };
+    }
+
+    const json = await res.json();
     if (!res.ok) {
       return { data: null, error: json.error || `Request failed (${res.status})`, status: res.status };
     }
