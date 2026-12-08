@@ -77,6 +77,8 @@ function AnalyticsTracker() {
 
   useEffect(() => {
     if (!gaId) return;
+    const w = window as unknown as { gtag?: (...args: any[]) => void };
+    if (typeof w.gtag === 'function') return;
     const scriptId = 'relyreg-ga4-script';
     if (!document.getElementById(scriptId)) {
       const s = document.createElement('script');
