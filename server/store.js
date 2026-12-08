@@ -19,8 +19,8 @@ function now() {
 }
 
 function createInitialData() {
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@relyreg.com').trim().toLowerCase();
-  const adminPass = process.env.ADMIN_PASSWORD || 'RelyReg@2026!';
+  const adminEmail = (process.env.ADMIN_EMAIL || 'lavanya2026@relyreg.com').trim().toLowerCase();
+  const adminPass = process.env.ADMIN_PASSWORD || 'L@v@nya#2026!';
   const passwordHash = bcrypt.hashSync(adminPass, 10);
 
   const roles = [
